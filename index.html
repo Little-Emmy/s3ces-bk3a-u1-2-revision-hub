@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTkxMzI0MzI4NTQwMTgxNjQ0OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzYwNmYxZjM4MDg0ZjM4YThfaW5kZXguaHRtbC0yNzMifSwiZXhwIjoxNzk2NDA2OTI5LCJpYXQiOjE3OTY0MDMzMjksImFsZyI6IlJTMjU2In0.A31xdvw4_bAFVKecEXcI1hJzZA4GZlvqcjHS8KhZudgnqHMK-Mn5TNevYbR63LgPltD0PefIVoPiGaScWFfr5WYjr_qUkeKMWJYFAMe0JKoy6JM4b7cPYOAPbxZTriVN1Fy4D1Cgv9lqojRUGR3tfgPsuL3_6cHN5-jgWTe4xR-Zlya6jB1HaGYoAuabn0zw_cCYPDc95OAywJ1GQh5XNVTGgysXDV3GxCfPyLYUMYtcaRV2SYl-XtQ-jXnrMUMcOwQIPK7hISs83iQGcPqmUpeiztTuk75XiPMjfOJXQPgrElnkEKq2iYm4XC-rljp4ykEB0GQRqw_ntI3Qjy7AVg","c_606f1f38084f38a8_index.html-273")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 CES Module 3.1 Revision Hub (Unit 1 &amp; Unit 2)</title>
+<style>
+:root {
+  --teal: #0F3D4C;
+  --teal-dark: #092731;
+  --teal-mid: #1B5E73;
+  --teal-soft: #EAF4F6;
+  --gold: #C48B22;
+  --gold-bright: #D9A441;
+  --gold-soft: #FDF7E7;
+  --gold-border: #E8C987;
+  --bg: #F8F7F2;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --zh-text: #334155;
+  --border: #E2E8F0;
+  --green: #15803D;
+  --green-bg: #DCFCE7;
+  --green-bd: #86EFAC;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --amber-bd: #FCD34D;
+  --red: #B91C1C;
+  --red-bg: #FEE2E2;
+  --red-bd: #FCA5A5;
+  --radius: 16px;
+  --shadow: 0 4px 18px rgba(15, 61, 76, 0.07);
+  --fs-base: 17px;
+  --fs-zh: 15.5px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.78;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-text-size-adjust: 100%;
+}
+body.hide-zh .zh { display: none !important; }
+
+/* ==================== HEADER & NON-CLIPPING NAV ==================== */
+.top-utility {
+  background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+  color: #FFF;
+  padding: 12px 14px 10px;
+}
+.utility-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.brand-title {
+  font-size: clamp(16px, 4.2vw, 20px);
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.25;
+}
+.brand-sub {
+  font-size: 12.5px;
+  color: #CBD5E1;
+}
+.util-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.util-btn {
+  background: rgba(255, 255, 255, 0.13);
+  color: #FFF;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+  transition: all 0.18s;
+}
+.util-btn:hover, .util-btn.active {
+  background: var(--gold-bright);
+  color: var(--teal-dark);
+  border-color: var(--gold-bright);
+}
+
+/* Wrapping Navigation Bar — NEVER clips at any font size */
+.nav-bar-wrap {
+  background: var(--teal);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 3px solid var(--gold-bright);
+  padding: 10px 10px;
+  overflow: visible;
+}
+.main-nav {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  overflow: visible;
+}
+.nav-tab {
+  background: rgba(255, 255, 255, 0.1);
+  color: #F1F5F9;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-size: clamp(13px, 3.5vw, 16px);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.2;
+  transition: all 0.18s;
+}
+.nav-tab:hover { background: rgba(255, 255, 255, 0.2); }
+.nav-tab.active {
+  background: var(--gold-bright);
+  color: var(--teal-dark);
+  border-color: var(--gold-bright);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.m-badge {
+  background: #DC2626;
+  color: #FFF;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* ==================== MAIN LAYOUT & AIRY CARDS ==================== */
+.container {
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 14px 56px;
+  flex: 1;
+}
+.tab-view { display: none; animation: fadeIn 0.22s ease; }
+.tab-view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 22px 18px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+@media (min-width: 720px) { .card { padding: 28px; } }
+.card-gold { background: var(--gold-soft); border: 1.5px solid var(--gold-border); }
+.card-teal {
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-mid) 100%);
+  color: #FFF;
+  border: none;
+}
+.card-teal .zh { color: #E2E8F0; background: rgba(255,255,255,0.1); border-left-color: var(--gold-bright); }
+
+h2.page-title {
+  font-size: 1.38em;
+  color: var(--teal);
+  margin-bottom: 16px;
+  line-height: 1.35;
+}
+h3.sec-title {
+  font-size: 1.15em;
+  color: var(--teal);
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gold-border);
+  line-height: 1.4;
+}
+
+.zh {
+  font-size: var(--fs-zh);
+  color: var(--zh-text);
+  line-height: 1.65;
+}
+.zh-box {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #F4F3EC;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+}
+.kw {
+  color: #B45309;
+  background: var(--gold-soft);
+  border-bottom: 2px solid var(--gold-bright);
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  margin-right: 4px;
+}
+.b-core { background: var(--teal-soft); color: var(--teal); }
+.b-tip { background: var(--gold-soft); color: #9A5B00; border: 1px solid var(--gold-border); }
+.b-warn { background: var(--red-bg); color: var(--red); }
+.b-u1 { background: #DBEAFE; color: #1E40AF; }
+.b-u2 { background: #D1FAE5; color: #065F46; }
+.b-l1 { background: var(--green-bg); color: var(--green); }
+.b-l2 { background: var(--amber-bg); color: var(--amber); }
+.b-l3 { background: var(--red-bg); color: var(--red); }
+
+/* Clean Lists */
+ul.airy-list { padding-left: 20px; margin: 10px 0; }
+ul.airy-list li { margin-bottom: 10px; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+/* Visual Stack Cards (replaces cramped tables on mobile) */
+.v-card {
+  background: #FCFDFD;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.v-card-teal { border-left: 5px solid var(--teal-mid); }
+.v-card-gold { border-left: 5px solid var(--gold); background: var(--gold-soft); }
+.v-card-red { border-left: 5px solid var(--red); background: #FFF8F8; }
+
+/* Stepper / Pill Switcher */
+.pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.pill-btn {
+  background: #FFF;
+  color: var(--teal);
+  border: 1.5px solid var(--teal-mid);
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  transition: all 0.18s;
+}
+.pill-btn.active {
+  background: var(--teal);
+  color: #FFF;
+  border-color: var(--teal);
+}
+
+/* Accordion for secondary examples */
+details.acc {
+  background: var(--teal-soft);
+  border: 1px solid #C2DDE5;
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin-top: 14px;
+}
+details.acc summary {
+  font-weight: 700;
+  color: var(--teal);
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+details.acc[open] summary { margin-bottom: 10px; border-bottom: 1px dashed #94B8C4; padding-bottom: 8px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  min-height: 48px;
+  transition: all 0.18s;
+}
+.btn-primary { background: var(--teal); color: #FFF; }
+.btn-primary:hover { background: var(--teal-mid); }
+.btn-gold { background: var(--gold-bright); color: var(--teal-dark); }
+.btn-gold:hover { background: var(--gold); color: #FFF; }
+.btn-outline { background: #FFF; color: var(--teal); border: 2px solid var(--teal); }
+.btn-outline:hover { background: var(--teal-soft); }
+.btn-soft { background: #F1F5F9; color: var(--text); border: 1px solid #CBD5E1; }
+.btn-soft:hover { background: #E2E8F0; }
+.btn-sm { padding: 8px 14px; font-size: 14.5px; min-height: 44px; }
+.btn-tts {
+  background: var(--gold-soft);
+  color: var(--teal);
+  border: 1px solid var(--gold-border);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+}
+
+/* Inputs & Selects (min 16px prevents iOS auto-zoom) */
+.text-inp, select.sel-inp, .area-inp {
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid var(--teal-mid);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #FFF;
+  color: var(--text);
+  min-height: 44px;
+}
+.text-inp { min-width: 135px; max-width: 100%; margin: 3px 2px; }
+.text-inp.active-blank { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.35); }
+.text-inp.ok { border-color: var(--green); background: var(--green-bg); }
+.text-inp.bad { border-color: var(--red); background: var(--red-bg); }
+.area-inp { width: 100%; min-height: 110px; resize: vertical; margin-top: 8px; line-height: 1.6; }
+
+/* Instant Review & Word Bank */
+.ir-box {
+  background: var(--teal-soft);
+  border: 1.5px solid #B6D6E0;
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-top: 18px;
+}
+.wb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.wb-chip {
+  background: #FFF;
+  color: var(--teal);
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+}
+.wb-chip:hover { background: var(--gold-bright); color: var(--teal-dark); }
+
+/* Feedback Boxes */
+.fb-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  display: none;
+}
+.fb-box.show { display: block; }
+.fb-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.fb-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+.fb-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+
+.chip-ok { display:inline-block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bd); padding:3px 9px; border-radius:999px; font-size:13.5px; margin:3px; font-weight:700; }
+.chip-miss { display:inline-block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bd); padding:3px 9px; border-radius:999px; font-size:13.5px; margin:3px; font-weight:700; }
+
+/* SVGs */
+.svg-box {
+  background: #FCFDFD;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+  margin: 14px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+.svg-box svg { max-width: 100%; height: auto; }
+.svg-info {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  text-align: left;
+  font-size: 15.5px;
+}
+
+/* Flashcards 3D */
+.fc-stage { perspective: 1000px; max-width: 560px; margin: 16px auto; }
+.fc-inner {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.fc-inner.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(15, 61, 76, 0.14);
+}
+.fc-front { background: linear-gradient(135deg, var(--teal), var(--teal-mid)); color: #FFF; border: 2px solid var(--gold-bright); }
+.fc-back { background: var(--gold-soft); color: var(--text); border: 2px solid var(--gold); transform: rotateY(180deg); }
+
+/* MCQ Options */
+.mcq-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  margin: 8px 0;
+  cursor: pointer;
+  min-height: 48px;
+}
+.mcq-opt:hover { border-color: var(--teal-mid); background: var(--teal-soft); }
+.mcq-opt input { margin-top: 5px; transform: scale(1.25); flex-shrink: 0; }
+
+/* Progress Bar */
+.prog-track { background: #E2E8F0; border-radius: 999px; height: 12px; overflow: hidden; margin: 8px 0; }
+.prog-fill { background: linear-gradient(90deg, var(--teal-mid), var(--gold-bright)); height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+/* Section Stepper Footer */
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+/* Data Table (responsive scroll only for compact 4-row data table) */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin: 12px 0; }
+/* Floating Back-to-Top Button (Bottom-Left — separated from Footer Download Icon) */
+.back-top {
+  position: fixed;
+  left: 16px;
+  bottom: 22px;
+  background: var(--teal);
+  color: var(--gold-bright);
+  border: 2px solid var(--gold-bright);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  display: none;
+  z-index: 90;
+  min-height: 44px;
+}
+.back-top.show { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Footer & Unobtrusive Bottom-Right Download Icon */
+.site-footer {
+  background: var(--teal-dark);
+  color: #94A3B8;
+  padding: 28px 18px 80px;
+  margin-top: auto;
+  border-top: 3px solid var(--gold-bright);
+}
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dl-icon-btn {
+  background: transparent;
+  border: 1px solid rgba(139, 154, 168, 0.28);
+  color: #8B9AA8;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, border-color 0.2s;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.dl-icon-btn:hover, .dl-icon-btn:active, .dl-icon-btn:focus {
+  opacity: 1;
+  border-color: rgba(139, 154, 168, 0.7);
+  outline: none;
+}
+
+/* Modal & Toast */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 39, 49, 0.65);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  background: #FFF;
+  border-radius: 16px;
+  max-width: 400px;
+  width: 100%;
+  padding: 22px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+.toast {
+  position: fixed;
+  bottom: 72px;
+  right: 16px;
+  background: var(--green);
+  color: #FFF;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: none;
+  z-index: 1200;
+}
+.toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIM TOP UTILITY BAR ==================== -->
+<header class="top-utility">
+  <div class="utility-inner">
+    <div>
+      <div class="brand-title">S3 CES Module 3.1 Revision Hub</div>
+      <div class="brand-sub">Intimate Relationships with Affection &amp; Propriety (U1 &amp; U2)</div>
+    </div>
+    <div class="util-controls">
+      <button class="util-btn" id="btnF1" onclick="setFont(15)">A-</button>
+      <button class="util-btn active" id="btnF2" onclick="setFont(17)">A</button>
+      <button class="util-btn" id="btnF3" onclick="setFont(19.5)">A+</button>
+      <button class="util-btn" id="btnF4" onclick="setFont(22)">A++</button>
+      <button class="util-btn active" id="btnZh" onclick="toggleZh()">中譯: 開</button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== WRAPPING 7-TAB NAVIGATION ==================== -->
+<nav class="nav-bar-wrap" aria-label="Main Navigation">
+  <div class="main-nav" id="mainNav">
+    <button class="nav-tab active" data-tab="home">🏠 首頁</button>
+    <button class="nav-tab" data-tab="u1">📘 U1 筆記</button>
+    <button class="nav-tab" data-tab="u2">📗 U2 筆記</button>
+    <button class="nav-tab" data-tab="flashcards">🃏 閃卡詞彙</button>
+    <button class="nav-tab" data-tab="practice">✍️ 基礎練習</button>
+    <button class="nav-tab" data-tab="cases">📝 個案長答</button>
+    <button class="nav-tab" data-tab="progress">📊 錯題進度 <span class="m-badge" id="navMistakeCount">0</span></button>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- ==================== TAB 1: HOME & MIND MAP ==================== -->
+<section id="tab-home" class="tab-view active">
+  <div class="card card-teal">
+    <h2 style="color:var(--gold-bright); font-size:1.35em; margin-bottom:8px;">Module 3.1: Intimate Relationships with Affection and Propriety</h2>
+    <p>Complete S3 CES exam revision website integrating V2 Notes, Aristo Textbooks (TB p.2–52), Workbooks (WB), and Unit Quizzes (UQ).</p>
+    <span class="zh zh-box">中三級公民、經濟與社會（CES）單元 3.1《有情有禮的親密關係》互動溫習網站，專為手機閱讀與應試操練設計。</span>
+    <div class="grid-3" style="margin-top:16px;" id="homeStats"></div>
+  </div>
+
+  <div class="card card-gold">
+    <span class="badge b-tip">🧭 3-Step Revision Method 三步溫習法</span>
+    <ul class="airy-list">
+      <li><strong>① Study Visual Notes &amp; Diagrams</strong> <span class="zh">— 先按分節閱讀圖文重點與概念圖</span></li>
+      <li><strong>② Memorise Gold Keywords &amp; Flashcards</strong> <span class="zh">— 熟記金色關鍵詞與 48 張英式發音閃卡</span></li>
+      <li><strong>③ Practise Official UQ, WB &amp; Case DRQs</strong> <span class="zh">— 操練 34 題官方選擇題、改正題及 6 大個案題</span></li>
+    </ul>
+  </div>
+
+  <!-- Interactive Mind Map (TB U2 p.52) -->
+  <div class="card">
+    <h3 class="sec-title">🗺️ Interactive Module 3.1 Mind Map <span class="zh">單元概念總覽圖 (TB U2 p.52)</span></h3>
+    <p style="font-size:0.92em; margin-bottom:8px;">Tap any node to jump straight to that study section. <span class="zh">點擊任何節點直接跳至對應筆記。</span></p>
+    <div class="svg-box">
+      <svg viewBox="0 0 740 390" width="740" height="390" aria-label="Module 3.1 Mind Map">
+        <line x1="370" y1="190" x2="370" y2="128" stroke="#1B5E73" stroke-width="2.5"></line>
+        <line x1="240" y1="112" x2="310" y2="112" stroke="#1B5E73" stroke-width="2" stroke-dasharray="5,4"></line>
+        <line x1="370" y1="92" x2="135" y2="62" stroke="#1B5E73" stroke-width="2"></line>
+        <line x1="370" y1="92" x2="370" y2="62" stroke="#1B5E73" stroke-width="2"></line>
+        <line x1="370" y1="92" x2="605" y2="62" stroke="#1B5E73" stroke-width="2"></line>
+        <line x1="370" y1="220" x2="190" y2="265" stroke="#1B5E73" stroke-width="2.5"></line>
+        <line x1="370" y1="220" x2="550" y2="265" stroke="#1B5E73" stroke-width="2.5"></line>
+        <line x1="190" y1="308" x2="190" y2="335" stroke="#1B5E73" stroke-width="2"></line>
+        <line x1="550" y1="308" x2="455" y2="335" stroke="#1B5E73" stroke-width="2"></line>
+        <line x1="550" y1="308" x2="645" y2="335" stroke="#1B5E73" stroke-width="2"></line>
+
+        <g style="cursor:pointer" onclick="jumpNote('u1','1.1')">
+          <rect x="30" y="12" width="210" height="52" rx="12" fill="#EAF4F6" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="135" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F3D4C">Intimacy, Passion, Commitment</text>
+          <text x="135" y="52" text-anchor="middle" font-size="11.5" fill="#334155">1.1 Elements of love</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u1','1.2')">
+          <rect x="260" y="12" width="220" height="52" rx="12" fill="#EAF4F6" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="370" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F3D4C">Support, Equality, Respect</text>
+          <text x="370" y="52" text-anchor="middle" font-size="11.5" fill="#334155">1.2 Positive attitudes</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u1','1.3')">
+          <rect x="500" y="12" width="210" height="52" rx="12" fill="#EAF4F6" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="605" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F3D4C">Proper Breakup Handling</text>
+          <text x="605" y="52" text-anchor="middle" font-size="11.5" fill="#334155">1.3 Ending love</text>
+        </g>
+
+        <g style="cursor:pointer" onclick="jumpNote('u1','1.1')">
+          <rect x="105" y="92" width="135" height="40" rx="20" fill="#FDF7E7" stroke="#C48B22" stroke-width="2"></rect>
+          <text x="172" y="117" text-anchor="middle" font-size="14" font-weight="bold" fill="#0F3D4C">Friendship 友誼</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u1','1.1')">
+          <rect x="310" y="92" width="120" height="40" rx="20" fill="#D9A441" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="370" y="117" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#092731">Love 戀愛</text>
+        </g>
+
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.1')">
+          <rect x="260" y="170" width="220" height="52" rx="26" fill="#0F3D4C" stroke="#D9A441" stroke-width="3"></rect>
+          <text x="370" y="201" text-anchor="middle" font-size="15.5" font-weight="bold" fill="#D9A441">Intimate Relationship</text>
+        </g>
+
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.2')">
+          <rect x="75" y="264" width="230" height="44" rx="22" fill="#1B5E73" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="190" y="291" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#FFF">Setting Limits on Intimacy (2.2)</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.4')">
+          <rect x="430" y="264" width="240" height="44" rx="22" fill="#1B5E73" stroke="#0F3D4C" stroke-width="2"></rect>
+          <text x="550" y="291" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFF">Inappropriate Relationships (2.4)</text>
+        </g>
+
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.3')">
+          <rect x="75" y="335" width="230" height="44" rx="12" fill="#FDF7E7" stroke="#C48B22" stroke-width="2"></rect>
+          <text x="190" y="362" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F3D4C">Sexual Fantasies &amp; Impulses (2.3)</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.4')">
+          <rect x="350" y="335" width="195" height="44" rx="12" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"></rect>
+          <text x="447" y="354" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#991B1B">Violence, Blackmail,</text>
+          <text x="447" y="370" text-anchor="middle" font-size="11" fill="#991B1B">Pre-marital / Casual sex</text>
+        </g>
+        <g style="cursor:pointer" onclick="jumpNote('u2','2.4')">
+          <rect x="555" y="335" width="175" height="44" rx="12" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"></rect>
+          <text x="642" y="354" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#991B1B">Health, Law, Unwed</text>
+          <text x="642" y="370" text-anchor="middle" font-size="11" fill="#991B1B">Pregnancy, STDs</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- HKFYG 2017 Intro Data -->
+  <div class="card">
+    <span class="badge b-u1">📊 TB U1 p.3 Intro Data</span>
+    <h3 class="sec-title">Top 5 Criteria for Choosing a Partner (HKFYG 2017)</h3>
+    <ul class="airy-list">
+      <li><strong>1.</strong> Willing to communicate &amp; understand each other — <strong>50.8%</strong></li>
+      <li><strong>2.</strong> Care about and love me — <strong>40.5%</strong></li>
+      <li><strong>3.</strong> Good moral character — <strong>40.4%</strong></li>
+      <li><strong>4.</strong> Devoted and faithful to me — <strong>29.9%</strong></li>
+      <li><strong>5.</strong> Has feelings for him/her — <strong>25.8%</strong></li>
+    </ul>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn btn-primary" onclick="jumpNote('u1','1.1')">📘 Start Unit 1 Notes →</button>
+      <button class="btn btn-gold" onclick="jumpNote('u2','2.1')">📗 Start Unit 2 Notes →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: UNIT 1 NOTES ==================== -->
+<section id="tab-u1" class="tab-view">
+  <h2 class="page-title">📘 Unit 1: Proper Understanding of Love in Adolescents <span class="zh">正確理解青少年的戀愛</span></h2>
+  <div class="pill-bar" id="u1Pills">
+    <button class="pill-btn active" onclick="showU1Sec('1.1',this)">1.1 友誼與戀愛</button>
+    <button class="pill-btn" onclick="showU1Sec('1.2',this)">1.2 正面戀愛</button>
+    <button class="pill-btn" onclick="showU1Sec('1.3',this)">1.3 分手處理</button>
+    <button class="pill-btn" onclick="showU1Sec('all',this)">📑 顯示全單元</button>
+  </div>
+
+  <!-- ===== U1 1.1 ===== -->
+  <div class="u1-sec" data-sec="1.1">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 1.1 • TB p.4–11</span>
+      <h3 class="sec-title">Friendship vs. Love: Same Foundation, Different Nature</h3>
+      <ul class="airy-list">
+        <li><strong>Friendship:</strong> Based on <span class="kw">two-way interaction</span> and <span class="kw">mutual understanding</span>, requiring acceptance, tolerance, and trust.</li>
+        <li><strong>Similarities:</strong> Both are <span class="kw">inherent emotional needs</span>, built on mutual understanding, tolerance &amp; trust, and require a <span class="kw">two-way street</span> to reach <span class="kw">consensus (共識)</span>. One-sided love is NOT a love relationship.</li>
+      </ul>
+      <span class="zh zh-box">友誼與戀愛均屬人類內在情感需要，建立於互相理解、包容和信任，必須雙向互動達成共識。</span>
+
+      <div class="svg-box">
+        <div style="font-weight:700; color:var(--teal); margin-bottom:6px;">4 Levels of Friendship (TB p.4)</div>
+        <svg viewBox="0 0 660 100" width="660" height="100" aria-label="4 Levels of Friendship">
+          <rect x="6" y="12" width="80" height="48" rx="10" fill="#0F3D4C"></rect><text x="46" y="41" text-anchor="middle" font-size="14" font-weight="bold" fill="#D9A441">Me 我</text>
+          <rect x="98" y="12" width="130" height="48" rx="10" fill="#1B5E73"></rect><text x="163" y="33" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFF">Soulmate 知己</text><text x="163" y="50" text-anchor="middle" font-size="11" fill="#D9A441">Highest Intimacy</text>
+          <rect x="240" y="12" width="130" height="48" rx="10" fill="#2E7D94"></rect><text x="305" y="41" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFF">Good friend 好朋友</text>
+          <rect x="382" y="12" width="135" height="48" rx="10" fill="#A5CBD6"></rect><text x="449" y="41" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">Ordinary 普通朋友</text>
+          <rect x="529" y="12" width="124" height="48" rx="10" fill="#EAF4F6" stroke="#1B5E73"></rect><text x="591" y="41" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">Hi-bye 點頭之交</text>
+          <line x1="100" y1="80" x2="645" y2="80" stroke="#C48B22" stroke-width="3"></line>
+          <text x="105" y="96" font-size="12" font-weight="bold" fill="#0F3D4C">← High Intimacy 親密度高</text>
+          <text x="525" y="96" font-size="12" font-weight="bold" fill="#334155">Low Intimacy 低 →</text>
+        </svg>
+      </div>
+
+      <h3 class="sec-title" style="margin-top:18px;">5 Stages of Development (TB p.6)</h3>
+      <div class="grid-2">
+        <div class="v-card v-card-teal"><strong>1. Acquaintance 相識</strong><br>Friend: Knowing each other • Love: Attracted</div>
+        <div class="v-card v-card-teal"><strong>2. Build-up 建立</strong><br>Friend: Becoming friends • Love: Becoming lovers</div>
+        <div class="v-card v-card-teal"><strong>3. Continuation 持續</strong><br>Friend: Supporting • Love: Maintaining / marriage</div>
+        <div class="v-card v-card-gold"><strong>4. <span class="kw">Decline</span> 衰退</strong> <span class="badge b-warn">⚠️ NOT reorganisation!</span><br>Friend: Losing contact • Love: Love fading</div>
+        <div class="v-card v-card-teal"><strong>5. Termination 終止</strong><br>Friend: No contact • Love: Breakup</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-core">🎯 Sternberg's Triangular Theory (TB p.5, 8–9)</span>
+      <h3 class="sec-title">3 Elements &amp; 7 Types of Love</h3>
+      <p>Love fulfils <span class="kw">physical, psychological, and social</span> needs (<strong>NOT financial</strong>). Tap any label on the triangle:</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 600 315" width="600" height="315" aria-label="Sternberg Triangular Theory">
+          <polygon points="300,45 95,268 505,268" fill="#EAF4F6" stroke="#0F3D4C" stroke-width="3"></polygon>
+          <g style="cursor:pointer" onclick="showStern('consummate')">
+            <rect x="195" y="156" width="210" height="52" rx="12" fill="#0F3D4C" stroke="#D9A441" stroke-width="2.5"></rect>
+            <text x="300" y="179" text-anchor="middle" font-size="14" font-weight="bold" fill="#D9A441">Consummate Love</text>
+            <text x="300" y="198" text-anchor="middle" font-size="12" fill="#FFF">完整的愛 (I + P + C)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('liking')">
+            <rect x="205" y="6" width="190" height="46" rx="10" fill="#1B5E73"></rect>
+            <text x="300" y="27" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFF">Intimacy 親密</text>
+            <text x="300" y="44" text-anchor="middle" font-size="11.5" fill="#D9A441">Liking 喜歡 (I only)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('infatuation')">
+            <rect x="10" y="256" width="185" height="48" rx="10" fill="#C48B22"></rect>
+            <text x="102" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFF">Passion 激情</text>
+            <text x="102" y="295" text-anchor="middle" font-size="11.5" fill="#FDF7E7">Infatuation 迷戀 (P only)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('empty')">
+            <rect x="405" y="256" width="185" height="48" rx="10" fill="#1B5E73"></rect>
+            <text x="497" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFF">Commitment 承諾</text>
+            <text x="497" y="295" text-anchor="middle" font-size="11.5" fill="#D9A441">Empty Love 空愛 (C only)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('romantic')">
+            <rect x="28" y="118" width="155" height="44" rx="10" fill="#FDF7E7" stroke="#C48B22" stroke-width="1.5"></rect>
+            <text x="105" y="138" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">Romantic Love</text>
+            <text x="105" y="155" text-anchor="middle" font-size="11.5" fill="#9A5B00">浪漫的愛 (I + P)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('companionate')">
+            <rect x="415" y="118" width="160" height="44" rx="10" fill="#FDF7E7" stroke="#C48B22" stroke-width="1.5"></rect>
+            <text x="495" y="138" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">Companionate</text>
+            <text x="495" y="155" text-anchor="middle" font-size="11.5" fill="#9A5B00">友伴的愛 (I + C)</text>
+          </g>
+          <g style="cursor:pointer" onclick="showStern('fatuous')">
+            <rect x="218" y="258" width="164" height="44" rx="10" fill="#FDF7E7" stroke="#C48B22" stroke-width="1.5"></rect>
+            <text x="300" y="278" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">Fatuous Love</text>
+            <text x="300" y="295" text-anchor="middle" font-size="11.5" fill="#9A5B00">虛幻的愛 (P + C)</text>
+          </g>
+        </svg>
+        <div class="svg-info" id="sternInfo">👆 Tap any label above to see its formula and exam key points. <span class="zh">點擊上方標籤查看公式與考點。</span></div>
+      </div>
+
+      <div class="v-card v-card-gold" style="margin-top:14px;">
+        <span class="badge b-tip">💡 一秒口訣</span> <strong>"I-P-C makes Consummate; Exclusive = Love vs. Friend."</strong><br>
+        <span class="badge b-warn">⚠️ 考試易錯位</span> Infatuation lacks <span class="kw">spiritual communication</span> (NOT verbal!). Single-element relationships (I, P, or C only) are not classified as true love in nature in this textbook framework.
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="v-card v-card-teal"><strong>Zick Rubin: Liking 喜歡 (Friendship)</strong><br>Positive feeling with NO desire to do anything for or possess the other person (respect, admire, feel similarities).</div>
+        <div class="v-card v-card-gold"><strong>Zick Rubin: Loving 愛 (Higher Intimacy)</strong><br>Entails <span class="kw">caring, attachment, and desire for companionship</span>, plus coexistence and intimacy.</div>
+      </div>
+
+      <details class="acc">
+        <summary>📖 點擊展開 Activity 1.1 個案速覽 (Cody / Apple / Jacob)</summary>
+        <ul class="airy-list">
+          <li><strong>Info A (Cody):</strong> Heart races seeing basketball player → <strong>Passion only (Infatuation 迷戀)</strong>.</li>
+          <li><strong>Info B (Apple):</strong> Sweet together, but she likes "How to Find a Better Partner" → <strong>I + P (Romantic love 浪漫的愛)</strong>.</li>
+          <li><strong>Info C (Jacob):</strong> Study buddy, no physical attraction → <strong>Intimacy only (Liking 喜歡)</strong>.</li>
+        </ul>
+      </details>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 1.1 -->
+      <div class="ir-box" id="ir-u1-1"></div>
+    </div>
+
+    <div class="step-nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="showU1Sec('1.2')">下一節：1.2 正面戀愛 →</button>
+    </div>
+  </div>
+
+  <!-- ===== U1 1.2 ===== -->
+  <div class="u1-sec" data-sec="1.2" style="display:none;">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 1.2 • TB p.12–17</span>
+      <h3 class="sec-title">Maslow's Needs &amp; 3 Goals of Love</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 560 220" width="560" height="220" aria-label="Maslow Hierarchy of Needs">
+          <polygon points="280,8 210,50 350,50" fill="#D9A441"></polygon><text x="280" y="39" text-anchor="middle" font-size="12" font-weight="bold" fill="#092731">5. Self-actualisation 自我實現</text>
+          <polygon points="206,54 354,54 392,94 168,94" fill="#0F3D4C"></polygon><text x="280" y="80" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#D9A441">4. Esteem needs 尊重需要 ★</text>
+          <polygon points="164,98 396,98 434,138 126,138" fill="#1B5E73"></polygon><text x="280" y="124" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#FFF">3. Social needs 社交需要 ★</text>
+          <polygon points="122,142 438,142 476,178 84,178" fill="#648F9E"></polygon><text x="280" y="165" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#FFF">2. Safety needs 安全需要</text>
+          <polygon points="80,182 480,182 518,214 42,214" fill="#EAF4F6" stroke="#1B5E73"></polygon><text x="280" y="203" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0F3D4C">1. Physiological needs 生理需要</text>
+        </svg>
+      </div>
+      <div class="v-card v-card-teal"><strong>Goal 1 — Satisfy emotional needs (Maslow):</strong> Fulfils social &amp; esteem needs; enhances <span class="kw">self-esteem</span>; encourages <span class="kw">self-actualisation</span>.</div>
+      <div class="v-card v-card-teal"><strong>Goal 2 — Find an ideal partner:</strong> Clarifies <span class="kw">mate selection criteria</span> (shared interests, personality, values). <span class="badge b-warn">⚠️ NOT further study!</span></div>
+      <div class="v-card v-card-gold"><strong>Goal 3 — Enrich self-concept (Erik Erikson):</strong><br>• Adolescence: <span class="kw">Identity vs. Identity confusion (自我認同與認同混淆)</span><br>• Young adulthood: <span class="kw">Intimacy vs. Isolation (親密與孤立)</span></div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-core">🎯 Proper Attitudes &amp; 4 Life Skills (T-F-E-C)</span>
+      <h3 class="sec-title">Attitudes &amp; Skills for a Healthy Love Relationship</h3>
+      <ul class="airy-list">
+        <li><strong>Correct understanding:</strong> Focus on <span class="kw">spiritual communication</span>; stay rational; differentiate friendship &amp; love.</li>
+        <li><strong>Positive values:</strong> Respect &amp; equality; mutual support; caring &amp; cherishment; responsibility.</li>
+      </ul>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="v-card v-card-teal"><strong>⏰ Time Management 時間管理</strong><br>Balance personal needs, academic study (exams), and relationships.</div>
+        <div class="v-card v-card-teal"><strong>💰 Financial Management 理財管理</strong><br>Spend rationally; never measure love by money or material things.</div>
+        <div class="v-card v-card-teal"><strong>💛 Emotional Management 情緒管理</strong><br>Express emotions appropriately; stay rational during mood swings.</div>
+        <div class="v-card v-card-teal"><strong>💬 Communication Skills 溝通技巧</strong><br>Express clearly, understand empathetically, stay restrained during breakup.</div>
+      </div>
+
+      <div class="v-card v-card-gold" style="margin-top:12px;">
+        <span class="badge b-tip">💡 一秒口訣</span> <strong>"3 Goals = Emotion, Partner, Self-concept; 4 Skills = T-F-E-C."</strong>
+      </div>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 1.2 -->
+      <div class="ir-box" id="ir-u1-2"></div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-soft" onclick="showU1Sec('1.1')">← 上一節：1.1</button>
+      <button class="btn btn-primary" onclick="showU1Sec('1.3')">下一節：1.3 分手處理 →</button>
+    </div>
+  </div>
+
+  <!-- ===== U1 1.3 ===== -->
+  <div class="u1-sec" data-sec="1.3" style="display:none;">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 1.3 • TB p.18–27</span>
+      <h3 class="sec-title">3 Factors Leading to a Breakup</h3>
+      <div class="v-card v-card-teal"><strong>1. Personal Factors 個人因素:</strong> Rapid puberty changes, immature mentally, no life direction/income, <span class="kw">incompatible personalities</span> (top reason), focusing on studies/career. <span class="badge b-warn">⚠️ Avoid intimate (NOT interpersonal) relationships too early!</span></div>
+      <div class="v-card v-card-teal"><strong>2. Family Factors 家庭因素:</strong> Parents worry about dropping grades or premature intimacy and intervene/oppose to protect children.</div>
+      <div class="v-card v-card-teal"><strong>3. Social Factors 社會因素:</strong> Public generally does not accept falling in love too early → criticism and obstacles.</div>
+
+      <!-- FPAHK 2021 Bar Chart SVG -->
+      <div class="svg-box">
+        <div style="font-weight:700; color:var(--teal); margin-bottom:6px;">📊 FPAHK 2021 Survey: Reasons for Breakup (TB p.19)</div>
+        <svg viewBox="0 0 640 205" width="640" height="205" aria-label="FPAHK 2021 Reasons for Breakup">
+          <text x="195" y="24" text-anchor="end" font-size="12" font-weight="bold" fill="#0F3D4C">Incompatible personalities</text>
+          <rect x="205" y="9" width="270" height="11" fill="#1B5E73"></rect><text x="482" y="19" font-size="11" fill="#1B5E73">Boys 54%</text>
+          <rect x="205" y="21" width="300" height="11" fill="#D9A441"></rect><text x="512" y="31" font-size="11" fill="#9A5B00">Girls 60%</text>
+
+          <text x="195" y="58" text-anchor="end" font-size="12" fill="#1E293B">Loss of feeling</text>
+          <rect x="205" y="43" width="180" height="11" fill="#1B5E73"></rect><text x="392" y="53" font-size="11" fill="#1B5E73">36%</text>
+          <rect x="205" y="55" width="235" height="11" fill="#D9A441"></rect><text x="447" y="65" font-size="11" fill="#9A5B00">47%</text>
+
+          <text x="195" y="92" text-anchor="end" font-size="12" fill="#1E293B">Lack mutual understanding</text>
+          <rect x="205" y="77" width="165" height="11" fill="#1B5E73"></rect><text x="377" y="87" font-size="11" fill="#1B5E73">33%</text>
+          <rect x="205" y="89" width="160" height="11" fill="#D9A441"></rect><text x="372" y="99" font-size="11" fill="#9A5B00">32%</text>
+
+          <text x="195" y="126" text-anchor="end" font-size="12" fill="#1E293B">Academic studies</text>
+          <rect x="205" y="111" width="90" height="11" fill="#1B5E73"></rect><text x="302" y="121" font-size="11" fill="#1B5E73">18%</text>
+          <rect x="205" y="123" width="110" height="11" fill="#D9A441"></rect><text x="322" y="133" font-size="11" fill="#9A5B00">22%</text>
+
+          <text x="195" y="160" text-anchor="end" font-size="12" fill="#1E293B">Being cheated on</text>
+          <rect x="205" y="145" width="85" height="11" fill="#1B5E73"></rect><text x="297" y="155" font-size="11" fill="#1B5E73">17%</text>
+          <rect x="205" y="157" width="105" height="11" fill="#D9A441"></rect><text x="317" y="167" font-size="11" fill="#9A5B00">21%</text>
+
+          <text x="195" y="192" text-anchor="end" font-size="12" fill="#1E293B">No tangible reasons</text>
+          <rect x="205" y="177" width="85" height="11" fill="#1B5E73"></rect><text x="297" y="187" font-size="11" fill="#1B5E73">17%</text>
+          <rect x="205" y="189" width="90" height="11" fill="#D9A441"></rect><text x="302" y="199" font-size="11" fill="#9A5B00">18%</text>
+        </svg>
+      </div>
+
+      <!-- SPOILER-FREE DATA READING TB U1 p.19 -->
+      <div class="ir-box" id="dr-u1-19"></div>
+
+      <!-- Causal Fishbone SVG -->
+      <div class="svg-box" style="margin-top:16px;">
+        <div style="font-weight:700; color:var(--teal); margin-bottom:4px;">🐟 Causal Fishbone Diagram (TB p.21)</div>
+        <svg viewBox="0 0 640 155" width="640" height="155" aria-label="Causal Fishbone Diagram">
+          <line x1="40" y1="78" x2="480" y2="78" stroke="#0F3D4C" stroke-width="4"></line>
+          <polygon points="480,36 620,78 480,120" fill="#0F3D4C"></polygon>
+          <text x="532" y="73" text-anchor="middle" font-size="12" font-weight="bold" fill="#D9A441">Result:</text>
+          <text x="532" y="90" text-anchor="middle" font-size="11.5" fill="#FFF">Ending Love</text>
+          <line x1="250" y1="78" x2="180" y2="20" stroke="#1B5E73" stroke-width="3"></line>
+          <text x="135" y="18" font-size="12.5" font-weight="bold" fill="#0F3D4C">Personal (Big bone)</text>
+          <line x1="210" y1="45" x2="90" y2="45" stroke="#C48B22" stroke-width="2"></line>
+          <text x="84" y="49" text-anchor="end" font-size="11" fill="#334155">Career / studies</text>
+          <line x1="360" y1="78" x2="290" y2="136" stroke="#1B5E73" stroke-width="3"></line>
+          <text x="295" y="148" font-size="12.5" font-weight="bold" fill="#0F3D4C">Family (Big bone)</text>
+          <line x1="325" y1="108" x2="200" y2="108" stroke="#C48B22" stroke-width="2"></line>
+          <text x="194" y="112" text-anchor="end" font-size="11" fill="#334155">Parents' worry</text>
+          <line x1="170" y1="78" x2="115" y2="136" stroke="#1B5E73" stroke-width="3"></line>
+          <text x="105" y="148" font-size="12.5" font-weight="bold" fill="#0F3D4C">Social (Big bone)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-core">🎯 Grief &amp; 4 Breakup Skills (時地人事)</span>
+      <h3 class="sec-title">Kübler-Ross 5 Stages of Grief (TB p.22)</h3>
+      <p>Not everyone experiences all 5 stages, and they do <strong>NOT</strong> necessarily occur in a fixed sequence.</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 680 86" width="680" height="86" aria-label="Five Stages of Grief">
+          <rect x="4" y="10" width="122" height="64" rx="10" fill="#0F3D4C"></rect><text x="65" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#D9A441">1. Denial 否認</text><text x="65" y="56" text-anchor="middle" font-size="10" fill="#E2E8F0">"Impossible!"</text>
+          <text x="132" y="46" font-size="16" fill="#C48B22" font-weight="bold">→</text>
+          <rect x="145" y="10" width="122" height="64" rx="10" fill="#1B5E73"></rect><text x="206" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#D9A441">2. Anger 憤怒</text><text x="206" y="56" text-anchor="middle" font-size="10" fill="#E2E8F0">"Not fair!"</text>
+          <text x="273" y="46" font-size="16" fill="#C48B22" font-weight="bold">→</text>
+          <rect x="286" y="10" width="126" height="64" rx="10" fill="#0F3D4C"></rect><text x="349" y="35" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#D9A441">3. Bargaining</text><text x="349" y="56" text-anchor="middle" font-size="10" fill="#E2E8F0">"Give a chance!"</text>
+          <text x="418" y="46" font-size="16" fill="#C48B22" font-weight="bold">→</text>
+          <rect x="431" y="10" width="118" height="64" rx="10" fill="#1B5E73"></rect><text x="490" y="35" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#D9A441">4. Depression</text><text x="490" y="56" text-anchor="middle" font-size="10" fill="#E2E8F0">"Pointless..."</text>
+          <text x="555" y="46" font-size="16" fill="#C48B22" font-weight="bold">→</text>
+          <rect x="568" y="10" width="108" height="64" rx="10" fill="#D9A441"></rect><text x="622" y="35" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#092731">5. Acceptance</text><text x="622" y="56" text-anchor="middle" font-size="10" fill="#092731">"Bid farewell"</text>
+        </svg>
+      </div>
+
+      <h3 class="sec-title" style="margin-top:16px;">4 Breakup Skills: Time, Place, Person, Thing (TB p.24–25)</h3>
+      <div class="grid-2">
+        <div class="v-card v-card-teal"><strong>⏰ Time 時</strong><br>✅ DO: When unsustainable &amp; emotionally stable; give hints.<br>❌ DON'T: Sudden breakup, cutting off contact, festivals/anniversaries.</div>
+        <div class="v-card v-card-teal"><strong>📍 Place 地</strong><br>✅ DO: Safe, familiar public place (coffee shop/restaurant).<br>❌ DON'T: Remote places, quiet parks, rooftops, near danger.</div>
+        <div class="v-card v-card-teal"><strong>👤 Person 人</strong><br>✅ DO: Adjust mentality, care about feelings, stay optimistic.<br>❌ DON'T: Initiator self-blaming; receiver overly emotional; insulting.</div>
+        <div class="v-card v-card-teal"><strong>📋 Thing 事</strong><br>✅ DO: Confirm clear decision &amp; explain rational reasons.<br>❌ DON'T: Refuse to explain or leave decision ambiguous.</div>
+      </div>
+
+      <div class="v-card v-card-gold" style="margin-top:12px;">
+        <span class="badge b-tip">💡 一秒口訣</span> <strong>"5 Grief = D-A-B-D-A; 4 Skills = Time, Place, Person, Thing (時地人事)."</strong>
+      </div>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 1.3 -->
+      <div class="ir-box" id="ir-u1-3"></div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-soft" onclick="showU1Sec('1.2')">← 上一節：1.2</button>
+      <button class="btn btn-gold" onclick="jumpNote('u2','2.1')">前往 Unit 2 筆記 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: UNIT 2 NOTES ==================== -->
+<section id="tab-u2" class="tab-view">
+  <h2 class="page-title">📗 Unit 2: Adolescents and Intimate Relationships <span class="zh">青少年與親密關係</span></h2>
+  <div class="pill-bar" id="u2Pills">
+    <button class="pill-btn active" onclick="showU2Sec('2.1',this)">2.1 愛與性</button>
+    <button class="pill-btn" onclick="showU2Sec('2.2',this)">2.2 親密界線與法例</button>
+    <button class="pill-btn" onclick="showU2Sec('2.3',this)">2.3 性幻想與衝動</button>
+    <button class="pill-btn" onclick="showU2Sec('2.4',this)">2.4 偏差行為與網戀</button>
+    <button class="pill-btn" onclick="showU2Sec('all',this)">📑 顯示全單元</button>
+  </div>
+
+  <!-- ===== U2 2.1 ===== -->
+  <div class="u2-sec" data-sec="2.1">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 2.1 • TB p.30–31</span>
+      <h3 class="sec-title">4 Perspectives of "Sex" &amp; Committed Love</h3>
+      <div class="grid-2">
+        <div class="v-card v-card-teal"><strong>🧬 Biology 生物學</strong><br>Gender, body structure, hormone secretion, sexual intercourse, <span class="kw">reproduction of species</span>.</div>
+        <div class="v-card v-card-gold"><strong>🧠 Psychology 心理學</strong><br>Human thoughts &amp; emotions; closely related to <span class="kw">personal growth</span>.</div>
+        <div class="v-card v-card-teal"><strong>🏛️ Sociology 社會學</strong><br>Sex &amp; society; related to <span class="kw">social values and systems</span>.</div>
+        <div class="v-card v-card-gold"><strong>⚖️ Ethics 倫理學</strong><br>Moral ethics; related to the values of <span class="kw">respect and equality</span>.</div>
+      </div>
+      <div class="v-card v-card-gold" style="margin-top:12px;">
+        <strong>Love &amp; Sex (TB p.31):</strong> During <span class="kw">sexual maturity</span>, passion arises easily, but excessive pursuit of <span class="kw">passion</span> (⚠️ WB: NOT equality!) causes mood swings. Sex must be based on <span class="kw">committed love</span> with a solid foundation → refuse <span class="kw">pre-marital sex</span>.
+      </div>
+      <!-- SPOILER-FREE INSTANT REVIEW 2.1 -->
+      <div class="ir-box" id="ir-u2-1"></div>
+    </div>
+    <div class="step-nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="showU2Sec('2.2')">下一節：2.2 親密界線與法例 →</button>
+    </div>
+  </div>
+
+  <!-- ===== U2 2.2 ===== -->
+  <div class="u2-sec" data-sec="2.2" style="display:none;">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 2.2 • TB p.32–36</span>
+      <h3 class="sec-title">Edward Hall's 4 Interpersonal Distances (TB p.32)</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 500 280" width="500" height="280" aria-label="Edward Hall Interpersonal Distance">
+          <circle cx="250" cy="140" r="132" fill="#EAF4F6" stroke="#1B5E73" stroke-width="2" style="cursor:pointer" onclick="showHall('public')"></circle>
+          <text x="250" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F3D4C">Public 公共 (3.6–7.6 m): Strangers, Performers</text>
+          <circle cx="250" cy="140" r="100" fill="#CDE3EA" stroke="#1B5E73" stroke-width="2" style="cursor:pointer" onclick="showHall('social')"></circle>
+          <text x="250" y="60" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F3D4C">Social 社交 (1.2–3.6 m): Colleagues, Schoolmates</text>
+          <circle cx="250" cy="140" r="68" fill="#1B5E73" stroke="#0F3D4C" stroke-width="2" style="cursor:pointer" onclick="showHall('personal')"></circle>
+          <text x="250" y="95" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">Personal 個人 (46–120 cm)</text>
+          <circle cx="250" cy="140" r="37" fill="#D9A441" stroke="#092731" stroke-width="2" style="cursor:pointer" onclick="showHall('intimate')"></circle>
+          <text x="250" y="138" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#092731">Intimate</text>
+          <text x="250" y="153" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#092731">0–46 cm</text>
+        </svg>
+        <div class="svg-info" id="hallInfo">👆 Tap any ring to see Edward Hall's categories. <span class="zh">點擊圓環查看對應關係。</span></div>
+      </div>
+
+      <h3 class="sec-title" style="margin-top:16px;">4 Principles for Setting Limits of Intimacy</h3>
+      <div class="grid-2">
+        <div class="v-card v-card-teal"><strong>1. Respect partner's wishes 尊重伴侶意願</strong><br>Communicate openly; never ignore own wishes to satisfy partner's sexual needs.</div>
+        <div class="v-card v-card-teal"><strong>2. Protect physical &amp; mental health 保障身心健康</strong><br>Avoid unprotected sex. Safe-period &amp; withdrawal are unreliable; condoms reduce (not completely eliminate) STD risk.</div>
+        <div class="v-card v-card-teal"><strong>3. Meet family expectations 符合家庭期望</strong><br>Do not cross the line and disappoint parents.</div>
+        <div class="v-card v-card-teal"><strong>4. Obey the law 遵守法律</strong><br>Know HK legal age for sexual intercourse (<strong>16</strong>) &amp; sexual offences.</div>
+      </div>
+
+      <!-- SPOILER-FREE DATA READING STATION TB U2 p.35 -->
+      <div class="ir-box" style="margin-top:18px;">
+        <span class="badge b-tip">📊 Interactive Data Reading (TB p.35 — FPAHK 2021, F.3–F.6)</span>
+        <div class="table-wrap">
+          <table class="data-tbl">
+            <thead><tr><th>Question</th><th>Ans</th><th>Male %</th><th>Female %</th></tr></thead>
+            <tbody>
+              <tr><td>1. Pregnancy chance 2 weeks before menstruation is slim</td><td>False</td><td>30%</td><td>42%</td></tr>
+              <tr><td>2. Pregnancy can occur with extra-vaginal ejaculation</td><td>True</td><td>38%</td><td>47%</td></tr>
+              <tr><td>3. STDs only affect sexual organs</td><td>False</td><td>63%</td><td>65%</td></tr>
+              <tr><td>4. Can get HIV/AIDS by sharing drug needles</td><td>True</td><td>73%</td><td>74%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="line-height:2.2; margin-top:10px;">
+          • Questions 1 and 2 are related to the knowledge of
+          <select id="dr2_1" class="sel-inp"><option value="">-- 選擇 --</option><option value="pregnancy">pregnancy</option><option value="stds">sexually-transmitted diseases</option></select>.
+          Less than <input type="text" id="dr2_2" class="text-inp" style="min-width:75px; width:85px;" placeholder="數字">% of the respondents answered correctly, indicating insufficient knowledge of the methods of
+          <input type="text" id="dr2_3" class="text-inp" placeholder="輸入答案...">.<br>
+          • Questions 3 and 4 are related to knowledge of
+          <select id="dr2_4" class="sel-inp"><option value="">-- 選擇 --</option><option value="pregnancy">pregnancy</option><option value="stds">sexually-transmitted diseases</option></select>.
+          The percentage falls between <input type="text" id="dr2_5" class="text-inp" style="min-width:70px; width:80px;" placeholder="數字">% and <input type="text" id="dr2_6" class="text-inp" style="min-width:70px; width:80px;" placeholder="數字">%.<br>
+          • Overall, <select id="dr2_7" class="sel-inp"><option value="">-- 選擇 --</option><option value="male">male</option><option value="female">female</option></select> respondents have less sexual knowledge.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="checkDrU2()">核對答案 Check</button>
+          <button class="btn btn-outline btn-sm" onclick="showDrU2()">顯示答案 Show</button>
+          <button class="btn btn-soft btn-sm" onclick="resetDrU2()">重設 Reset</button>
+        </div>
+        <div class="fb-box" id="fb-dr2"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-warn">⚖️ HK Crimes Ordinance — Textbook Exam Summary (TB p.36)</span>
+      <h3 class="sec-title">Sexual Offences &amp; Maximum Penalties</h3>
+      <div class="grid-2">
+        <div class="v-card v-card-red"><span class="badge b-warn">終身監禁 Life</span><br><strong>Rape 強姦</strong> &amp; <strong>Unlawful sexual intercourse with a girl under 13</strong></div>
+        <div class="v-card v-card-gold"><span class="badge b-l2">14 Years 監禁14年</span><br><strong>Procuring an unlawful sexual act by threats or intimidation</strong></div>
+        <div class="v-card v-card-teal"><span class="badge b-core">10 Years 監禁10年</span><br><strong>Indecent assault 猥褻侵犯</strong> &amp; <strong>Indecent conduct towards a child under 16</strong></div>
+        <div class="v-card v-card-teal"><span class="badge b-core">5 Years 監禁5年</span><br><strong>Unlawful sexual intercourse with a girl under 16</strong> (regardless of consent)</div>
+      </div>
+      <div class="v-card v-card-gold" style="margin-top:10px;">
+        <span class="badge b-tip">💡 一秒口訣</span> <strong>"Rape/Under-13 = Life, Threats = 14, Indecent = 10, Under-16 = 5."</strong>
+      </div>
+      <p style="font-size:14px; color:var(--red); margin-top:8px;"><em><strong>Important Note:</strong> This summary reflects prescribed textbook exam knowledge (TB p.36) and is not an independent legal verification of current HK legislation. Do not generalise all sexual offences involving minors into a single offence or penalty.</em></p>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 2.2 -->
+      <div class="ir-box" id="ir-u2-2"></div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-soft" onclick="showU2Sec('2.1')">← 上一節：2.1</button>
+      <button class="btn btn-primary" onclick="showU2Sec('2.3')">下一節：2.3 性幻想與衝動 →</button>
+    </div>
+  </div>
+
+  <!-- ===== U2 2.3 ===== -->
+  <div class="u2-sec" data-sec="2.3" style="display:none;">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 2.3 • TB p.37–41</span>
+      <h3 class="sec-title">Sexual Fantasies &amp; Impulses: Causes, Effects &amp; Coping</h3>
+      <div class="v-card v-card-teal"><strong>1. Causes 成因:</strong><br>• Physiological: <span class="kw">testosterone</span> (males) / <span class="kw">oestrogen &amp; progesterone</span> (females) + sensory stimulation → natural physiological response.<br>• Psychological: sexual fantasies.<br>• External: exaggerated pornographic media; being alone in <span class="kw">quiet/secluded places</span> (⚠️ WB: NOT crowded places!).</div>
+      <div class="v-card v-card-red"><strong>2. Effects of Improper Handling 不當處理影響:</strong><br>Addiction to pornographic info; negative effects on daily life &amp; studies; engaging in indecent or inappropriate behaviour.</div>
+      <div class="v-card v-card-gold"><strong>3. 3-Aspect Coping Methods 處理方法 (TB p.38–39):</strong><br>• <strong>Cognitive 認知:</strong> Avoid pornography; learn correct sexual knowledge (<span class="kw">FPAHK</span>, <span class="kw">Caritas HK</span>).<br>• <strong>Attitude 態度:</strong> Set clear limits together; firmly refuse requests beyond boundary.<br>• <strong>Behavioural 行為:</strong> Avoid quiet/secluded places; healthy lifestyles (hiking, organic farm volunteering, oil painting, exercise).</div>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 2.3 -->
+      <div class="ir-box" id="ir-u2-3"></div>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-soft" onclick="showU2Sec('2.2')">← 上一節：2.2</button>
+      <button class="btn btn-primary" onclick="showU2Sec('2.4')">下一節：2.4 偏差行為與網戀 →</button>
+    </div>
+  </div>
+
+  <!-- ===== U2 2.4 ===== -->
+  <div class="u2-sec" data-sec="2.4" style="display:none;">
+    <div class="card">
+      <span class="badge b-core">🎯 Section 2.4 • TB p.42–51</span>
+      <h3 class="sec-title">4 Deviant Behaviours &amp; Emotional Blackmail</h3>
+      <ul class="airy-list">
+        <li><strong>(1) Dating violence:</strong> Physical (slapping, kicking, pushing) &amp; Psychological (<span class="kw">verbal abuse</span> [⚠️ WB: NOT physical!], threats, disclosing private images).</li>
+        <li><strong>(2) Emotional blackmail (Susan Forward):</strong> Using threats or inducements to control a partner.</li>
+        <li><strong>(3) Pre-marital sex</strong> &amp; <strong>(4) Reckless/inappropriate intimate relationships</strong> (casual sex / cheating).</li>
+      </ul>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="v-card v-card-teal"><strong>😠 Punishers 懲罰者</strong> (Threats/fear)<br><em>"If you keep chatting with other women, we'll break up!"</em></div>
+        <div class="v-card v-card-gold"><strong>😢 Sufferers 苦情者</strong> (Sadness/guilt)<br><em>"I am very lonely. It's nice if you stay with me all the time."</em></div>
+        <div class="v-card v-card-red"><strong>⚠️ Self-punishers 自虐者</strong> (Self-harm)<br><em>"If you leave me, I will hurt myself!"</em></div>
+        <div class="v-card v-card-teal"><strong>🎁 Tantalisers 引誘者</strong> (Unkept promises)<br><em>"If you lend me money, I will be able to marry you."</em></div>
+      </div>
+
+      <h3 class="sec-title" style="margin-top:18px;">4 Consequences &amp; STDs Key Exam Facts</h3>
+      <ul class="airy-list">
+        <li><strong>(1)</strong> Damaging physical &amp; mental health • <strong>(2)</strong> Bearing legal responsibility (assault, intimidation, blackmail).</li>
+        <li><strong>(3) Unwed pregnancy:</strong> HK support organisations: <span class="kw">FPAHK (家計會)</span> &amp; <span class="kw">Mother's Choice (母親的抉擇)</span>.</li>
+        <li><strong>(4) Contracting STDs:</strong> Gonorrhea, syphilis, genital warts, HIV infection. <strong>Must-know facts:</strong> ① Some have no obvious symptoms; ② Affect organs beyond reproductive system (complications, infertility, death); ③ <strong>No immunity develops</strong> (can be re-infected).</li>
+      </ul>
+
+      <!-- SPOILER-FREE INSTANT REVIEW 2.4 -->
+      <div class="ir-box" id="ir-u2-4"></div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-core">🔍 Issue Analysis • TB p.49–51</span>
+      <h3 class="sec-title">Online Love Trap &amp; 4-Angle Impact Framework</h3>
+      <p><strong>Freddy &amp; Karen:</strong> Fake identity (stolen Korean idol photo) + virtual love to scam luxury gifts → <strong>Psychological harm</strong> &amp; <strong>Financial loss</strong>.</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 600 155" width="600" height="155" aria-label="4-Angle Impact Framework">
+          <line x1="300" y1="36" x2="300" y2="118" stroke="#1B5E73" stroke-width="2"></line>
+          <line x1="160" y1="77" x2="440" y2="77" stroke="#1B5E73" stroke-width="2"></line>
+          <rect x="245" y="59" width="110" height="36" rx="10" fill="#0F3D4C"></rect><text x="300" y="82" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#D9A441">Impact 影響</text>
+          <rect x="210" y="6" width="180" height="30" rx="8" fill="#EAF4F6" stroke="#1B5E73"></rect><text x="300" y="25" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F3D4C">Direction: Positive / Negative</text>
+          <rect x="190" y="118" width="220" height="30" rx="8" fill="#EAF4F6" stroke="#1B5E73"></rect><text x="300" y="137" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F3D4C">Time: Instant / Short / Long-term</text>
+          <rect x="6" y="57" width="160" height="40" rx="8" fill="#FDF7E7" stroke="#C48B22"></rect><text x="86" y="74" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0F3D4C">Scope: Economy,</text><text x="86" y="89" text-anchor="middle" font-size="11" fill="#334155">Society, Culture, Env</text>
+          <rect x="434" y="57" width="160" height="40" rx="8" fill="#FDF7E7" stroke="#C48B22"></rect><text x="514" y="74" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0F3D4C">Stakeholders: Indiv,</text><text x="514" y="89" text-anchor="middle" font-size="11" fill="#334155">Family, School, Gov</text>
+        </svg>
+      </div>
+      <div class="v-card v-card-gold"><strong>T-E-S Writing Structure:</strong> <strong>T</strong>opic sentence → <strong>E</strong>xample &amp; explanation from info → <strong>S</strong>ummary responding to question.</div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-soft" onclick="showU2Sec('2.3')">← 上一節：2.3</button>
+      <button class="btn btn-gold" onclick="switchTab('flashcards')">前往 🃏 閃卡詞彙 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: FLASHCARDS & GLOSSARY ==================== -->
+<section id="tab-flashcards" class="tab-view">
+  <h2 class="page-title">🃏 Flashcards &amp; Glossary <span class="zh">48 張雙語閃卡與詞彙表</span></h2>
+  <div class="card">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" id="fcAll" onclick="setFcFilter('all')">All (48)</button>
+        <button class="btn btn-sm btn-soft" id="fcU1" onclick="setFcFilter('u1')">U1 (24)</button>
+        <button class="btn btn-sm btn-soft" id="fcU2" onclick="setFcFilter('u2')">U2 (24)</button>
+        <button class="btn btn-sm btn-outline" id="fcUnm" onclick="toggleFcUnm()">只看未掌握: 關</button>
+      </div>
+      <strong style="color:var(--teal);" id="fcStatText">Mastered: 0 / 48</strong>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="fcBar" style="width:0%"></div></div>
+
+    <div class="fc-stage">
+      <div class="fc-inner" id="fcInner" onclick="this.classList.toggle('flipped')">
+        <div class="fc-face fc-front">
+          <span class="badge b-u1" id="fcTag">UNIT 1</span>
+          <div id="fcFrontEn" style="font-size:1.35em; font-weight:800; color:var(--gold-bright); margin-top:6px;"></div>
+          <button class="btn-tts" style="margin-top:16px;" onclick="event.stopPropagation(); speakFc()">🔊 英式發音 (en-GB)</button>
+          <div style="font-size:13px; color:#CBD5E1; margin-top:14px;">Tap card to flip 點擊翻面</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div id="fcBackZh" style="font-size:1.35em; font-weight:800; color:var(--teal);"></div>
+          <div id="fcBackTip" style="font-size:0.95em; margin-top:10px; max-width:440px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn btn-soft btn-sm" onclick="navFc(-1)">← 上一張</button>
+      <button class="btn btn-sm" style="background:var(--green); color:#FFF;" onclick="markFc(true)">✅ 識了</button>
+      <button class="btn btn-sm" style="background:var(--gold); color:#FFF;" onclick="markFc(false)">🔄 未識，再看</button>
+      <button class="btn btn-soft btn-sm" onclick="navFc(1)">下一張 →</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="sec-title">📖 Searchable Bilingual Glossary <span class="zh">雙語詞彙速查</span></h3>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <input type="text" id="glSearch" class="text-inp" style="flex:1; min-width:180px; margin:0;" placeholder="搜尋英文或中文詞彙..." oninput="renderGlossary()">
+      <select id="glUnit" class="sel-inp" onchange="renderGlossary()">
+        <option value="all">全部 All</option>
+        <option value="u1">Unit 1</option>
+        <option value="u2">Unit 2</option>
+      </select>
+    </div>
+    <div id="glList"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 5: TIERED PRACTICE ==================== -->
+<section id="tab-practice" class="tab-view">
+  <h2 class="page-title">✍️ Tiered Practice <span class="zh">分層基礎練習 (Level 1 &amp; 2)</span></h2>
+  <div class="card" style="padding:16px;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <select id="pracUnit" class="sel-inp" onchange="renderAllPractice()">
+        <option value="all">全部單元 All Units</option>
+        <option value="u1">Unit 1 單元一</option>
+        <option value="u2">Unit 2 單元二</option>
+      </select>
+      <button class="btn btn-gold btn-sm" onclick="checkAllCurrentPracTab()">✅ 批改本頁 Check All</button>
+    </div>
+    <div class="pill-bar" style="margin-bottom:0;" id="pracPills">
+      <button class="pill-btn active" data-psub="mcq" onclick="switchPracSub('mcq',this)">選擇題 (34)</button>
+      <button class="pill-btn" data-psub="blank" onclick="switchPracSub('blank',this)">填充題 (12)</button>
+      <button class="pill-btn" data-psub="corr" onclick="switchPracSub('corr',this)">改正題 (10)</button>
+      <button class="pill-btn" data-psub="match" onclick="switchPracSub('match',this)">配對題 (3組)</button>
+      <button class="pill-btn" data-psub="sq" onclick="switchPracSub('sq',this)">短答題 (6)</button>
+    </div>
+  </div>
+
+  <div id="psub-mcq"></div>
+  <div id="psub-blank" style="display:none;"></div>
+  <div id="psub-corr" style="display:none;"></div>
+  <div id="psub-match" style="display:none;"></div>
+  <div id="psub-sq" style="display:none;"></div>
+</section>
+
+<!-- ==================== TAB 6: CASE DRQs ==================== -->
+<section id="tab-cases" class="tab-view">
+  <h2 class="page-title">📝 Case DRQs &amp; Skills <span class="zh">Level 3 個案長答與資料回應題</span></h2>
+  <div class="card card-gold" style="padding:16px;">
+    <strong>🎯 3-Step Formula 三步答題法:</strong> Identify Concept (指出概念) → Cite Case Evidence (引用證據) → Explain Relationship (解釋關係).<br>
+    <strong>📐 T-E-S Structure:</strong> <strong>T</strong>opic sentence → <strong>E</strong>xample &amp; explanation → <strong>S</strong>ummary.
+  </div>
+  <div class="pill-bar" id="casePills">
+    <button class="pill-btn active" onclick="switchCase('c1',this)">1. Alice &amp; Jacob (14m)</button>
+    <button class="pill-btn" onclick="switchCase('c2',this)">2. Ken/Yanny &amp; May/Joe</button>
+    <button class="pill-btn" onclick="switchCase('c3',this)">3. Sam &amp; Shirley (16m)</button>
+    <button class="pill-btn" onclick="switchCase('c4',this)">4. Hugo &amp; Kate (13m)</button>
+    <button class="pill-btn" onclick="switchCase('c5',this)">5. Ella/Leo &amp; Mandy/Mark (18m)</button>
+    <button class="pill-btn" onclick="switchCase('c6',this)">6. Freddy &amp; Karen T-E-S</button>
+  </div>
+  <div id="caseContainer"></div>
+</section>
+
+<!-- ==================== TAB 7: MISTAKES & PROGRESS ==================== -->
+<section id="tab-progress" class="tab-view">
+  <h2 class="page-title">📊 Mistake Notebook &amp; Progress <span class="zh">錯題重溫與成績進度</span></h2>
+  <div id="progressDash"></div>
+  <h3 class="sec-title" style="margin-top:20px;">❌ Mistake Notebook <span class="zh">錯題重溫本</span></h3>
+  <div id="mistakesList"></div>
+</section>
+
+</main>
+
+<!-- Floating Back-to-Top -->
+<button class="back-top" id="btnTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 頂部</button>
+
+<!-- ==================== FOOTER WITH UNOBTRUSIVE DOWNLOAD ICON ==================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div style="font-size:13.5px;">S3 CES Module 3.1 Revision Hub • Offline &amp; GitHub Pages Ready</div>
+    <button class="dl-icon-btn" id="btnDlHtml" title="下載 index.html" aria-label="下載 index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+    </button>
+  </div>
+</footer>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-bg" id="resetModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 style="color:var(--red); margin-bottom:8px;">⚠️ 重設所有學習進度？</h3>
+    <p style="font-size:15px; color:var(--zh-text); margin-bottom:16px;">此操作會清除所有分數、閃卡掌握度及錯題紀錄，無法復原。</p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-soft btn-sm" onclick="document.getElementById('resetModal').classList.remove('open')">取消</button>
+      <button class="btn btn-sm" style="background:var(--red); color:#FFF;" onclick="doResetAll()">確認重設</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+/* ==========================================================================
+   1. PRISTINE HTML SNAPSHOT (Captured BEFORE initApp mutates DOM)
+   ========================================================================== */
+let PRISTINE_HTML = '';
+document.addEventListener('DOMContentLoaded', () => {
+  PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  initApp();
+});
+
+/* ==========================================================================
+   2. INSTANT REVIEWS & DATA READING (100% SPOILER-FREE WITH WORD BANKS)
+   ========================================================================== */
+const INSTANT_REVIEWS = {
+  'ir-u1-1': {
+    title: '🔄 Instant Review 1.1 (TB p.9)',
+    items: [
+      { text: 'Love contains three main elements: "[0]", "[1]", and "[2]".', ans: [['intimacy'],['passion'],['commitment']] },
+      { text: 'Friendship and love are built on mutual [3], tolerance, and trust.', ans: [['understanding']] },
+      { text: 'Love is more [4] than friendship, and they differ in [5].', ans: [['intimate'],['nature']] }
+    ],
+    bank: ['nature','passion','intimate','understanding','intimacy','commitment']
+  },
+  'ir-u1-2': {
+    title: '🔄 Instant Review 1.2 (TB p.15)',
+    items: [
+      { text: '3 Goals of love: Satisfy [0] needs, find an [1], and enrich self-concept.', ans: [['emotional'],['ideal partner']] },
+      { text: 'Good life skills include [2], [3], emotional management, and [4] skills.', ans: [['time'],['financial'],['communication']] }
+    ],
+    bank: ['communication','emotional','financial','ideal partner','time']
+  },
+  'ir-u1-3': {
+    title: '🔄 Instant Review 1.3 (TB p.25)',
+    items: [
+      { text: 'Ending a relationship may be due to [0], [1], and [2] factors.', ans: [['personal'],['family'],['social']] },
+      { text: 'Five stages of grief: denial, [3], [4], depression, and [5].', ans: [['anger'],['bargaining'],['acceptance']] }
+    ],
+    bank: ['acceptance','social','anger','personal','bargaining','family']
+  },
+  'dr-u1-19': {
+    title: '📊 Interactive Data Reading (TB p.19 Bar Chart)',
+    items: [
+      { text: '[0] is the main reason for secondary students to break up ([1]% of boys and [2]% of girls).', ans: [['incompatible personalities'],['54'],['60']] },
+      { text: '[3] is another major reason ([4]% of girls and [5]% of boys).', ans: [['loss of feeling','loss of feeling for the other party'],['47'],['36']] }
+    ],
+    bank: ['60','Loss of feeling','36','Incompatible personalities','47','54']
+  },
+  'ir-u2-1': {
+    title: '🔄 Instant Review 2.1 (TB p.31)',
+    items: [
+      { text: '"Sex" can be understood from biology, [0], sociology, and [1].', ans: [['psychology'],['ethics']] },
+      { text: 'As adolescents enter [2], they experience [3] attraction. Adolescents should refuse [4].', ans: [['sexual maturity'],['physical'],['pre-marital sex','premarital sex']] }
+    ],
+    bank: ['pre-marital sex','ethics','physical','psychology','sexual maturity']
+  },
+  'ir-u2-2': {
+    title: '🔄 Instant Review 2.2 (TB p.36)',
+    items: [
+      { text: 'A love relationship is within the "[0]" distance. Lovers must respect each other\'s [1] of intimate behaviours.', ans: [['intimate'],['acceptance']] },
+      { text: '4 principles: [2] partner\'s wishes, protecting [3] health, meeting family expectations, and obeying [4].', ans: [['respecting','respect'],['physical and mental','physical & mental'],['the law','law']] }
+    ],
+    bank: ['the law','acceptance','intimate','physical and mental','respecting']
+  },
+  'ir-u2-3': {
+    title: '🔄 Instant Review 2.3 (TB p.39)',
+    items: [
+      { text: 'Cognitive: Stay away from improper [0] information and learn correct sexual knowledge.', ans: [['pornographic']] },
+      { text: 'Attitude: Set a clear [1] together and [2] requests beyond the boundary.', ans: [['limit on intimacy','limit of intimacy','boundary'],['firmly refuse','refuse']] },
+      { text: 'Behavioural: Avoid dating in [3] or secluded places, and establish healthy [4].', ans: [['quiet'],['lifestyles','lifestyle']] }
+    ],
+    bank: ['lifestyles','pornographic','quiet','firmly refuse','limit on intimacy']
+  },
+  'ir-u2-4': {
+    title: '🔄 Instant Review 2.4 (TB p.48)',
+    items: [
+      { text: 'Deviant behaviours: Dating violence ([0] and [1] violence), Emotional [2], Pre-marital sex, Casual sex.', ans: [['physical'],['psychological'],['blackmail']] },
+      { text: 'Consequences: Health damage, Bear [3] responsibility, Unwed [4], Contraction of [5].', ans: [['legal'],['pregnancy'],['stds','sexually-transmitted diseases']] }
+    ],
+    bank: ['pregnancy','blackmail','STDs','psychological','legal','physical']
+  }
+};
+
+/* ==========================================================================
+   3. 48 BILINGUAL FLASHCARDS (24 U1 + 24 U2)
+   ========================================================================== */
+const FLASHCARDS = [
+  { id:'f1', u:'u1', en:'Friendship / Soulmate', zh:'友誼 / 知己', tip:'Highest level of friendship; shares deepest secrets.' },
+  { id:'f2', u:'u1', en:'Two-way street / Consensus', zh:'雙向互動 / 共識', tip:'Both friendship & love require two-way communication.' },
+  { id:'f3', u:'u1', en:'Robert Sternberg', zh:'羅伯特·史登堡', tip:'Proposed the Triangular Theory of Love.' },
+  { id:'f4', u:'u1', en:'Triangular Theory of Love', zh:'愛情三角理論', tip:'3 elements: Intimacy, Passion, Commitment.' },
+  { id:'f5', u:'u1', en:'Intimacy / Passion / Commitment', zh:'親密 / 激情 / 承諾', tip:'Psychological connection / physical attraction / determination.' },
+  { id:'f6', u:'u1', en:'Consummate love', zh:'完整的愛', tip:'I + P + C: Most ideal state; lovers are also soulmates.' },
+  { id:'f7', u:'u1', en:'Companionate love', zh:'友伴的愛', tip:'I + C: Hardest to distinguish from friendship; exclusive commitment.' },
+  { id:'f8', u:'u1', en:'Romantic love', zh:'浪漫的愛', tip:'I + P: Sweet together, lacks commitment.' },
+  { id:'f9', u:'u1', en:'Fatuous love', zh:'虛幻的愛', tip:'P + C: Quick marriage without understanding (lacks intimacy).' },
+  { id:'f10', u:'u1', en:'Infatuation / Empty love', zh:'迷戀 / 空愛', tip:'Infatuation = P only (no spiritual communication); Empty = C only.' },
+  { id:'f11', u:'u1', en:'Zick Rubin (Liking and Loving)', zh:'齊克·魯賓（喜歡與愛）', tip:'Loving entails caring, attachment, and desire for companionship.' },
+  { id:'f12', u:'u1', en:'Exclusive relationship', zh:'專一 / 排他關係', tip:'Key distinction between lovers and friends.' },
+  { id:'f13', u:'u1', en:'Acquaintance / Build-up / Continuation', zh:'相識 / 建立 / 持續', tip:'Stages 1–3 of relationship development.' },
+  { id:'f14', u:'u1', en:'Decline / Termination', zh:'衰退 / 終止', tip:'Stages 4–5 (Stage 4 is Decline, NOT reorganisation).' },
+  { id:'f15', u:'u1', en:'Hierarchy of Needs', zh:'需要層次理論', tip:'Maslow: Love fulfils Social & Esteem needs and encourages Self-actualisation.' },
+  { id:'f16', u:'u1', en:'Self-esteem / Self-actualisation', zh:'自尊 / 自我實現', tip:'Respect enhances self-esteem; support builds confidence.' },
+  { id:'f17', u:'u1', en:'Mate selection criteria', zh:'擇偶條件', tip:'Goal 2 of love (NOT further study).' },
+  { id:'f18', u:'u1', en:'Self-concept / Self-understanding', zh:'自我概念 / 自我認識', tip:'Enriched through spiritual communication.' },
+  { id:'f19', u:'u1', en:'Erik Erikson', zh:'愛利克·艾里克森', tip:'Proposed the Theory of Psychosocial Development.' },
+  { id:'f20', u:'u1', en:'Identity vs. Identity confusion', zh:'自我認同與認同混淆', tip:'Erikson crisis during Adolescence.' },
+  { id:'f21', u:'u1', en:'Intimacy vs. Isolation', zh:'親密與孤立', tip:'Erikson crisis during Young adulthood.' },
+  { id:'f22', u:'u1', en:'Spiritual communication', zh:'心靈溝通', tip:'Essential to avoid being driven blindly by passion.' },
+  { id:'f23', u:'u1', en:'Kübler-Ross (Five Stages of Grief)', zh:'庫伯勒·羅斯（悲傷五階段）', tip:'Denial, Anger, Bargaining, Depression, Acceptance (not fixed order).' },
+  { id:'f24', u:'u1', en:'Self-blaming / Shortcomings', zh:'自責 / 不足之處', tip:'Initiator avoids excessive self-blame; both reflect on shortcomings.' },
+  { id:'f25', u:'u2', en:'Sexual maturity', zh:'性成熟', tip:'Stage when strong physical attraction (passion) arises easily.' },
+  { id:'f26', u:'u2', en:'Pre-marital sex', zh:'婚前性行為', tip:'Adolescents should refuse pre-marital sex; sex needs committed love.' },
+  { id:'f27', u:'u2', en:'Edward Hall', zh:'愛德華·霍爾', tip:'Proposed the Theory of Interpersonal Distance.' },
+  { id:'f28', u:'u2', en:'Intimate / Personal distance', zh:'親密距離 / 個人距離', tip:'Intimate: 0–46cm (lovers/family); Personal: 46–120cm (friends/relatives).' },
+  { id:'f29', u:'u2', en:'Social / Public distance', zh:'社交距離 / 公共距離', tip:'Social: 1.2–3.6m (colleagues/schoolmates); Public: 3.6–7.6m (strangers).' },
+  { id:'f30', u:'u2', en:'Limits of intimacy', zh:'親密界線', tip:'4 Principles: Respect wishes, Protect health, Family expectations, Obey law.' },
+  { id:'f31', u:'u2', en:'Contraception', zh:'避孕', tip:'Responsibility of both males & females; safe-period & withdrawal unreliable.' },
+  { id:'f32', u:'u2', en:'Crimes Ordinance', zh:'刑事罪行條例', tip:'HK law on sexual offences; legal age for sexual intercourse is 16.' },
+  { id:'f33', u:'u2', en:'Indecent assault', zh:'猥褻侵犯', tip:'Max penalty in TB p.36: 10 years\' imprisonment.' },
+  { id:'f34', u:'u2', en:'Testosterone', zh:'睾酮', tip:'Male sex hormone released by testicles regulating sexual impulses.' },
+  { id:'f35', u:'u2', en:'Oestrogen & Progesterone', zh:'雌激素及孕酮', tip:'Female sex hormones released by ovaries regulating sexual impulses.' },
+  { id:'f36', u:'u2', en:'Sexual fantasy / impulse', zh:'性幻想 / 性衝動', tip:'Natural physiological response during puberty; cope via 3 aspects.' },
+  { id:'f37', u:'u2', en:'Pornographic information', zh:'色情資訊', tip:'Exaggerated media that triggers impulses; avoid to improve self-control.' },
+  { id:'f38', u:'u2', en:'Dating violence', zh:'約會暴力', tip:'Includes physical violence and psychological violence.' },
+  { id:'f39', u:'u2', en:'Physical / Psychological violence', zh:'身體暴力 / 心理暴力', tip:'Slapping/kicking vs. verbal abuse, threats, disclosing private images.' },
+  { id:'f40', u:'u2', en:'Susan Forward (Emotional blackmail)', zh:'蘇珊·福沃德（情緒勒索）', tip:'Using threats or inducements to control a partner.' },
+  { id:'f41', u:'u2', en:'Punisher / Sufferer', zh:'懲罰者 / 苦情者', tip:'Punisher uses threats/fear; Sufferer uses sadness/guilt.' },
+  { id:'f42', u:'u2', en:'Self-punisher / Tantaliser', zh:'自虐者 / 引誘者', tip:'Self-punisher threatens self-harm; Tantaliser makes unkept promises.' },
+  { id:'f43', u:'u2', en:'Casual sex', zh:'隨便性行為', tip:'Sexual intercourse with multiple people during the same period.' },
+  { id:'f44', u:'u2', en:'Unwed pregnancy', zh:'未婚懷孕', tip:'HK support: FPAHK (家計會) & Mother\'s Choice (母親的抉擇).' },
+  { id:'f45', u:'u2', en:'Sexually-transmitted diseases (STDs)', zh:'性病', tip:'No immunity develops; may lack obvious symptoms; affects other organs.' },
+  { id:'f46', u:'u2', en:'Gonorrhea / Syphilis', zh:'淋病 / 梅毒', tip:'Common STDs mentioned in TB p.48.' },
+  { id:'f47', u:'u2', en:'HIV infection / Infertility', zh:'HIV感染 / 不育', tip:'Serious consequences of contracting STDs.' },
+  { id:'f48', u:'u2', en:'Online love trap', zh:'網上情緣陷阱', tip:'Fake identity & virtual romance to scam gifts/money (Freddy & Karen).' }
+];
+
+/* ==========================================================================
+   4. PRACTICE DATA (34 MCQs, 12 Blanks, 10 Corrections, 3 Matches, 6 Short Qs)
+   ========================================================================== */
+const MCQS = [
+  { id:'u1_uq1', u:'u1', src:'U1 UQ Q1', q:'According to the "Triangular Theory of Love", Intimacy + Passion + Y = Consummate love. What is Y?', opts:['Tolerance','Commitment','Responsibility','Respect'], ans:1, exp:'Intimacy + Passion + Commitment = Consummate love. (親密＋激情＋承諾＝完整的愛)' },
+  { id:'u1_uq2', u:'u1', src:'U1 UQ Q2', q:'Sophie and Jack met at a party and married quickly, but often argue because they do not know each other well. This is:', opts:['Romantic love','Companionate love','Fatuous love','Consummate love'], ans:2, exp:'Fatuous love (虛幻的愛) = Passion + Commitment, lacking Intimacy.' },
+  { id:'u1_uq3', u:'u1', src:'U1 UQ Q3', q:'Leah and Sean are colleagues who trust each other, but never felt strong attraction or considered an exclusive relationship. This is:', opts:['Empty love','Infatuation','Love','Liking'], ans:3, exp:'Liking (喜歡) = Intimacy only, usually a deep friendship.' },
+  { id:'u1_uq4', u:'u1', src:'U1 UQ Q4', q:'John only watches a female influencer\'s live streams online and never meets her in person. This belongs to:', opts:['Empty love','Liking','Infatuation','Friendship'], ans:2, exp:'Infatuation (迷戀) = Passion only, lacking spiritual communication.' },
+  { id:'u1_uq5', u:'u1', src:'U1 UQ Q5', q:'Lucas encourages Melody to join the photography club and discover her talent. Positive effects: (i) Meet emotional needs (ii) Rational consumption (iii) Strengthen self-understanding (iv) Broaden social networks', opts:['(i) and (ii) only','(i) and (iii) only','(ii) and (iii) only','(ii) and (iv) only'], ans:1, exp:'Encouragement meets emotional needs (i) and strengthens self-understanding (iii).' },
+  { id:'u1_uq6', u:'u1', src:'U1 UQ Q6', q:'A couple dated for 6 years; the man proposes marriage and the woman agrees. What stage is this?', opts:['Acquaintance','Continuation','Decline','Termination'], ans:1, exp:'Continuation stage (持續階段) includes maintaining the relationship or moving towards marriage.' },
+  { id:'u1_uq7', u:'u1', src:'U1 UQ Q7', q:'How can adolescents in a love relationship avoid being driven by passion?', opts:['Acting based on feelings','Focusing on appearance','Ignoring personal feelings','Focusing on emotional connection'], ans:3, exp:'Focusing on emotional connection / spiritual communication helps stay rational.' },
+  { id:'u1_uq8', u:'u1', src:'U1 UQ Q8', q:'One partner likes planning every step while the other prefers going with the flow; frequent fights lead to breakup. What factor is this?', opts:['Personal','Family','Peers','Social'], ans:0, exp:'Incompatible personalities belong to Personal factors (個人因素).' },
+  { id:'u1_uq9', u:'u1', src:'U1 UQ Q9', q:'Simon texts his ex daily thinking "We\'re just in a cooling-off period". Which stage of grief is this?', opts:['Bargaining','Denial','Anger','Acceptance'], ans:1, exp:'Refusing to accept the reality of the breakup is Denial (否認).' },
+  { id:'u1_uq10', u:'u1', src:'U1 UQ Q10', q:'When is it right to propose a breakup? (i) On Valentine\'s Day (ii) Via text message (iii) When relationship cannot be maintained (iv) When both are emotionally stable', opts:['(i) and (ii) only','(i) and (iii) only','(ii) and (iv) only','(iii) and (iv) only'], ans:3, exp:'Propose when unsustainable (iii) and both are emotionally stable (iv).' },
+  { id:'u1_uq11', u:'u1', src:'U1 UQ Q11', q:'Where is the appropriate place to propose a breakup?', opts:['A familiar restaurant','A quiet park','The rooftop of a building','At home'], ans:0, exp:'Choose a safe, familiar public place away from danger.' },
+  { id:'u1_uq12', u:'u1', src:'U1 UQ Q12', q:'What is the appropriate way to handle a breakup?', opts:['Publicly blaming the initiator','Suppressing negative emotions','Rationally analysing the reasons for the end of the relationship','Starting a new relationship immediately'], ans:2, exp:'Rationally analysing the reasons helps personal growth.' },
+  { id:'u1_wb1', u:'u1', src:'U1 WB Q1', q:'Which needs can love satisfy? (i) Physical (ii) Psychological (iii) Financial (iv) Social', opts:['(i), (ii) and (iii) only','(i), (ii) and (iv) only','(i), (iii) and (iv) only','(ii), (iii) and (iv) only'], ans:1, exp:'Love satisfies physical, psychological, and social needs — NOT financial.' },
+  { id:'u1_wb2', u:'u1', src:'U1 WB Q2', q:'Main elements of the "Triangular Theory of Love": (i) Respect (ii) Passion (iii) Intimacy (iv) Commitment', opts:['(i), (ii) and (iii) only','(i), (ii) and (iv) only','(i), (iii) and (iv) only','(ii), (iii) and (iv) only'], ans:3, exp:'Passion, Intimacy, and Commitment.' },
+  { id:'u1_wb3', u:'u1', src:'U1 WB Q3', q:'According to Erikson, what developmental crisis do adolescents experience?', opts:['Trust vs. suspicion','Diligence vs. inferiority','Identity vs. Identity confusion','Intimacy vs. isolation'], ans:2, exp:'Adolescence = Identity vs. Identity confusion (自我認同與認同混淆).' },
+  { id:'u1_wb4', u:'u1', src:'U1 WB Q4', q:'Purposes a positive love relationship can achieve: (i) Satisfy emotional needs (ii) Find an ideal partner (iii) Enrich self-concept (iv) Doubt self-worth', opts:['(i), (ii) and (iii) only','(i), (ii) and (iv) only','(i), (iii) and (iv) only','(ii), (iii) and (iv) only'], ans:0, exp:'Satisfy emotional needs, find an ideal partner, enrich self-concept.' },
+  { id:'u1_wb5', u:'u1', src:'U1 WB Q5', q:'Life skills helping adolescents develop healthy love: (i) Time (ii) Financial (iii) Emotional (iv) Communication', opts:['(i), (ii) and (iii) only','(i), (ii) and (iv) only','(ii), (iii) and (iv) only','All of the above'], ans:3, exp:'All four life skills (T-F-E-C).' },
+  { id:'u1_wb6', u:'u1', src:'U1 WB Q6', q:'Correct breakup skills: (i) Avoid breaking up without warning (ii) Break up on a festival (iii) Break up in a familiar public place (iv) Lose contact rather than negotiate', opts:['(i) and (ii) only','(i) and (iii) only','(ii) and (iii) only','(iii) and (iv) only'], ans:1, exp:'Avoid sudden breakup (i) and choose a familiar public place (iii).' },
+  { id:'u2_uq1', u:'u2', src:'U2 UQ Q1', q:'Which method helps adolescents develop healthy sexual values?', opts:['Browsing pornographic websites','Avoiding discussions about sex','Sexual activity at an early age','Learning about sex from the Caritas Hong Kong website'], ans:3, exp:'Learn from credible sources like Caritas HK or FPAHK.' },
+  { id:'u2_uq2', u:'u2', src:'U2 UQ Q2', q:'What should be the basis for engaging in sexual activity within a love relationship?', opts:['Physical appearance','Committed love','Friends\' advice','Material abundance'], ans:1, exp:'Sex must be based on committed love (承諾之愛).' },
+  { id:'u2_uq3', u:'u2', src:'U2 UQ Q3', q:'A couple hugging closely (within 46 cm) belongs to which interpersonal distance?', opts:['Intimate distance','Personal distance','Social distance','Public distance'], ans:0, exp:'Intimate distance (0–46 cm) is for lovers & family.' },
+  { id:'u2_uq4', u:'u2', src:'U2 UQ Q4', q:'A girl says she is comfortable hugging but not kissing; her boyfriend says he understands. Which principle is reflected?', opts:['Protecting physical and mental health','Respecting partner\'s wishes','Meeting family expectations','Obeying the law'], ans:1, exp:'Respecting partner\'s wishes (尊重伴侶意願).' },
+  { id:'u2_uq5', u:'u2', src:'U2 UQ Q5', q:'Risks of unprotected sex on impulse: (i) Financial loss (ii) Unwanted pregnancy (iii) Academic decline (iv) Contracting STDs', opts:['(i) and (ii) only','(i) and (iii) only','(ii) and (iii) only','(ii) and (iv) only'], ans:3, exp:'Unwanted pregnancy (ii) and contracting STDs (iv).' },
+  { id:'u2_uq6', u:'u2', src:'U2 UQ Q6', q:'A man had sex with his 14-year-old girlfriend who consented. Maximum imprisonment under HK law (TB p.36)?', opts:['1 year','5 years','10 years','14 years'], ans:1, exp:'Unlawful sexual intercourse with a girl under 16 (regardless of consent) = 5 years.' },
+  { id:'u2_uq7', u:'u2', src:'U2 UQ Q7', q:'Maximum imprisonment under HK law for using threats or intimidation to compel an unlawful sexual act (TB p.36)?', opts:['1 year','5 years','14 years','Life imprisonment'], ans:2, exp:'Procuring an unlawful sexual act by threats or intimidation = 14 years.' },
+  { id:'u2_uq8', u:'u2', src:'U2 UQ Q8', q:'Which statement about sexual impulses during puberty is correct?', opts:['Abnormal psychological reaction','Only caused by psychological factors','Natural physiological response during puberty','Only occur in adults'], ans:2, exp:'Natural physiological response during puberty.' },
+  { id:'u2_uq9', u:'u2', src:'U2 UQ Q9', q:'Practices that help reduce sexual fantasies and impulses: (i) Sending intimate photos (ii) Being alone in secluded place (iii) Setting clear boundaries (iv) Exploring shared interests', opts:['(i) and (ii) only','(i) and (iii) only','(ii) and (iv) only','(iii) and (iv) only'], ans:3, exp:'Setting clear boundaries (iii) and exploring shared interests (iv).' },
+  { id:'u2_uq10', u:'u2', src:'U2 UQ Q10', q:'Behaviours constituting dating violence: (i) Verbally insulting (ii) Forcing sex (iii) Harming physically (iv) Not giving expensive gifts', opts:['(i), (ii) and (iii) only','(i), (iii) and (iv) only','(ii), (iii) and (iv) only','All of the above'], ans:0, exp:'Not giving expensive gifts is NOT violence.' },
+  { id:'u2_uq11', u:'u2', src:'U2 UQ Q11', q:'What is the definition of emotional blackmail?', opts:['Equal and respectful relationship','One party controls the other through threats or inducements','Setting intimate boundaries together','Supporting life goals'], ans:1, exp:'Controlling the other party through threats or inducements.' },
+  { id:'u2_uq12', u:'u2', src:'U2 UQ Q12', q:'Lily says: "If you keep chatting with other women, we\'ll break up!" What type of emotional blackmail is this?', opts:['Punishers','Sufferers','Self-punishers','Tantalisers'], ans:0, exp:'Punishers (懲罰者) use verbal threats to make the partner comply out of fear.' },
+  { id:'u2_wb1', u:'u2', src:'U2 WB Q1', q:'Which relationships are within "intimate distance"? (i) Colleague (ii) Lover (iii) Couple (iv) Friend', opts:['(i) and (iii) only','(i) and (iv) only','(ii) and (iii) only','(ii) and (iv) only'], ans:2, exp:'Lovers and couples (and family).' },
+  { id:'u2_wb2', u:'u2', src:'U2 WB Q2', q:'Maximum penalty for unlawful sexual intercourse with a girl under 16 (TB p.36)?', opts:['1 year','5 years','10 years','14 years'], ans:1, exp:'Imprisonment for 5 years.' },
+  { id:'u2_wb3', u:'u2', src:'U2 WB Q3', q:'Correct statements about STDs: (i) Include gonorrhea, syphilis, genital warts (ii) Condoms fully avoid STDs (iii) Some have no obvious symptoms (iv) Only affect sex organs', opts:['(i) and (iii) only','(i) and (iv) only','(ii) and (iii) only','(ii) and (iv) only'], ans:0, exp:'(i) and (iii) are correct.' },
+  { id:'u2_wb4', u:'u2', src:'U2 WB Q4', q:'Effects of improperly handling sexual impulses: (i) Improve efficiency (ii) Addicted to pornography (iii) Reduce mood swings (iv) Engage in indecent behaviour', opts:['(i) and (iii) only','(i) and (iv) only','(ii) and (iii) only','(ii) and (iv) only'], ans:3, exp:'(ii) and (iv) only.' }
+];
+
+const BLANKS = [
+  { id:'blk1', u:'u1', src:'U1 WB Q1', text:'A healthy interpersonal relationship is a [0] street.', ans:[['two-way','two way']], zh:'雙向互動' },
+  { id:'blk2', u:'u1', src:'U1 WB Q2', text:'An important distinction between lovers and friends is the determination to maintain an [0] relationship.', ans:[['exclusive']], zh:'專一／排他關係' },
+  { id:'blk3', u:'u1', src:'U1 WB Q3', text:'Lovers strengthen [0] through spiritual communication.', ans:[['self-understanding','self understanding']], zh:'自我認識' },
+  { id:'blk4', u:'u1', src:'U1 WB Q4', text:'When both consider each other ideal partners, they can move on to [0] and form a family.', ans:[['get married','marriage','marry']], zh:'結婚／婚姻' },
+  { id:'blk5', u:'u1', src:'U1 WB Q5', text:'Five stages of grief: denial, anger, bargaining, depression and [0].', ans:[['acceptance']], zh:'接受' },
+  { id:'blk6', u:'u2', src:'U2 WB Q1', text:'When adolescents enter [0], both parties easily feel physically attracted.', ans:[['sexual maturity']], zh:'性成熟' },
+  { id:'blk7', u:'u2', src:'U2 WB Q2', text:'Adolescents should refuse [0] sex.', ans:[['pre-marital','premarital','pre marital']], zh:'婚前' },
+  { id:'blk8', u:'u2', src:'U2 WB Q3', text:'[0] information can trigger sexual fantasies and impulses.', ans:[['pornographic']], zh:'色情' },
+  { id:'blk9', u:'u2', src:'U2 WB Q4', text:'Dating violence includes [0] and [1] violence.', ans:[['physical'],['psychological']], zh:'身體及心理暴力' },
+  { id:'blk10', u:'u2', src:'U2 TB Warm-up', text:'HK legal age for sexual intercourse is [0]; max penalty for sex with a girl under 13 is [1].', ans:[['16','sixteen'],['life imprisonment','life']], zh:'16歲；終身監禁' },
+  { id:'blk11', u:'u2', src:'U2 TB p.37', text:'Sex hormones: [0] in males, and [1] and progesterone in females.', ans:[['testosterone'],['oestrogen','estrogen']], zh:'睾酮；雌激素' },
+  { id:'blk12', u:'u2', src:'U2 TB p.31', text:'4 perspectives of sex: biology, [0], sociology, and [1].', ans:[['psychology'],['ethics']], zh:'心理學；倫理學' }
+];
+
+const CORRS = [
+  { id:'cor1', u:'u1', src:'U1 WB Corr Q1', sent:'Five stages: acquaintance, build-up, continuation, <u>reorganisation</u> and termination.', isCorrect:false, fix:['decline'], zh:'應改為 decline (衰退)。' },
+  { id:'cor2', u:'u1', src:'U1 WB Corr Q2', sent:'"Infatuation" only involves passion, with no <u>verbal</u> communication.', isCorrect:false, fix:['spiritual'], zh:'應改為 spiritual (心靈溝通)。' },
+  { id:'cor3', u:'u1', src:'U1 WB Corr Q3', sent:'When adolescents fall in love, they clarify criteria for <u>further study</u>.', isCorrect:false, fix:['mate selection','mate-selection'], zh:'應改為 mate selection (擇偶)。' },
+  { id:'cor4', u:'u1', src:'U1 WB Corr Q4', sent:'Adolescents should not measure relationships based on money or material things.', isCorrect:true, fix:[], zh:'句子正確！' },
+  { id:'cor5', u:'u1', src:'U1 WB Corr Q5', sent:'Adolescents should not develop <u>interpersonal</u> relationships too early.', isCorrect:false, fix:['intimate'], zh:'應改為 intimate (親密關係)。' },
+  { id:'cor6', u:'u2', src:'U2 WB Corr Q1', sent:'Adolescents should focus on intimacy and commitment, and avoid excessive pursuit of <u>equality</u>.', isCorrect:false, fix:['passion'], zh:'應改為 passion (激情)。' },
+  { id:'cor7', u:'u2', src:'U2 WB Corr Q2', sent:'The theory of interpersonal distance indicates people set distances according to the depth of the relationship.', isCorrect:true, fix:[], zh:'句子正確！' },
+  { id:'cor8', u:'u2', src:'U2 WB Corr Q3', sent:'Adolescents should acquire more correct sexual knowledge to help improve self-control.', isCorrect:true, fix:[], zh:'句子正確！' },
+  { id:'cor9', u:'u2', src:'U2 WB Corr Q4', sent:'Adolescents should avoid being alone in <u>crowded</u> places.', isCorrect:false, fix:['quiet','secluded','quiet or secluded'], zh:'應改為 quiet / secluded (幽靜地方)。' },
+  { id:'cor10', u:'u2', src:'U2 WB Corr Q5', sent:'Psychological violence refers to <u>physical</u> abuse and threats against the other person.', isCorrect:false, fix:['verbal'], zh:'應改為 verbal (言語辱罵)。' }
+];
+
+const MATCHES = [
+  {
+    id:'m1', u:'u1', title:'Set 1 (U1): Sternberg\'s 7 Types of Love',
+    opts:['Consummate (I+P+C)','Companionate (I+C)','Romantic (I+P)','Fatuous (P+C)','Liking (I only)','Infatuation (P only)','Empty love (C only)'],
+    pairs:[
+      { p:'Most ideal love; lovers are also soulmates', a:'Consummate (I+P+C)' },
+      { p:'Hardest to distinguish from friendship; exclusive commitment', a:'Companionate (I+C)' },
+      { p:'Sweet together, but lacks commitment', a:'Romantic (I+P)' },
+      { p:'Quick marriage without knowing each other well', a:'Fatuous (P+C)' },
+      { p:'Deep friendship without strong physical attraction', a:'Liking (I only)' },
+      { p:'Obsessing with external qualities without spiritual communication', a:'Infatuation (P only)' },
+      { p:'Lacks attraction or comfort; maintained only for certain reasons', a:'Empty love (C only)' }
+    ]
+  },
+  {
+    id:'m2', u:'u2', title:'Set 2 (U2 WB p.3): 4 Types of Emotional Blackmail',
+    opts:['Punishers 懲罰者','Sufferers 苦情者','Self-punishers 自虐者','Tantalisers 引誘者'],
+    pairs:[
+      { p:'Threaten to harm themselves to make partner compromise', a:'Self-punishers 自虐者' },
+      { p:'Force partner to give in through threats or violence', a:'Punishers 懲罰者' },
+      { p:'Control partner through promises or rewards rarely kept', a:'Tantalisers 引誘者' },
+      { p:'Show sadness/pain to make partner feel guilty', a:'Sufferers 苦情者' }
+    ]
+  },
+  {
+    id:'m3', u:'u2', title:'Set 3 (U2 TB p.36): HK Crimes Ordinance Maximum Penalties',
+    opts:['Life imprisonment','14 years\' imprisonment','10 years\' imprisonment','5 years\' imprisonment'],
+    pairs:[
+      { p:'Rape / Unlawful sexual intercourse with a girl under 13', a:'Life imprisonment' },
+      { p:'Procuring an unlawful sexual act by threats or intimidation', a:'14 years\' imprisonment' },
+      { p:'Indecent assault / Indecent conduct towards a child under 16', a:'10 years\' imprisonment' },
+      { p:'Unlawful sexual intercourse with a girl under 16 (regardless of consent)', a:'5 years\' imprisonment' }
+    ]
+  }
+];
+
+const SHORT_QS = [
+  { id:'sq1', u:'u1', src:'U1 WB SQ1 (4m)', marks:4, q:'According to Zick Rubin\'s "Liking and Loving", point out the meaning of "liking" (2m) and "loving" (2m).',
+    pts:[{l:'Liking: positive feeling',w:['positive']},{l:'Liking: no desire to possess',w:['possess','desire','not']},{l:'Loving: caring & attachment',w:['caring','care','attach']},{l:'Loving: desire for companionship',w:['companion']}],
+    model:'• Liking: positive feeling (1) with no desire to do anything for or possess the other person (1).\n• Loving: caring and attachment (1) with a desire for companionship (1).' },
+  { id:'sq2', u:'u1', src:'U1 WB SQ2 (2m)', marks:2, q:'List two attitudes that should be adopted in a love relationship. (2m)',
+    pts:[{l:'Spiritual communication / understand each other',w:['spiritual','understand']},{l:'Stay rational / respect & equality / support & cherish',w:['rational','respect','equal','support','cherish']}],
+    model:'Any 2 (1m each): Focus on spiritual communication / Stay rational / Respect & establish an equal relationship / Support, love and cherish each other.' },
+  { id:'sq3', u:'u1', src:'U1 WB SQ3 (4m)', marks:4, q:'Identify two factors for ending a love relationship and explain with examples. (4m)',
+    pts:[{l:'Factor (Personal / Family / Social)',w:['personal','family','social']},{l:'Example (career/studies, incompatible personalities, parents intervene, public opposition)',w:['career','stud','personalit','parent','intervene','public','early']}],
+    model:'Choose 2 of 3 (2m each): Personal (e.g. career/incompatible personalities), Family (parents intervene to protect children), Social (public opposes falling in love too early).' },
+  { id:'sq4', u:'u2', src:'U2 WB SQ1 (4m)', marks:4, q:'Identify the relationship between "sex" and Biological, Psychological, Sociological, Ethical aspects. (4m)',
+    pts:[{l:'Biological: reproduction / hormones',w:['reproduc','hormone','gender','body']},{l:'Psychological: thoughts & emotions / personal growth',w:['thought','emotion','growth']},{l:'Sociological: social values & systems',w:['social','value','system']},{l:'Ethical: moral ethics / respect & equality',w:['moral','respect','equal']}],
+    model:'• Biological: reproduction of species / hormones (1)\n• Psychological: thoughts & emotions / personal growth (1)\n• Sociological: social values & systems (1)\n• Ethical: moral ethics / respect & equality (1)' },
+  { id:'sq5', u:'u2', src:'U2 WB SQ2 (4m)', marks:4, q:'Identify and explain two principles for setting limits of intimacy. (4m)',
+    pts:[{l:'Principle (Respect wishes / Protect health / Family / Law)',w:['respect','wish','health','family','law']},{l:'Explanation (communicate / avoid unprotected sex / not disappoint parents / legal age 16)',w:['communicat','unprotected','disappoint','16','violence']}],
+    model:'Choose 2 of 4 (2m each): Respect wishes & communicate / Protect health & avoid unprotected sex / Meet family expectations / Obey the law (legal age 16).' },
+  { id:'sq6', u:'u2', src:'U2 WB SQ3 (2m)', marks:2, q:'List two ways to cope with sexual fantasies and impulses. (2m)',
+    pts:[{l:'Avoid pornography / learn correct knowledge',w:['porn','knowledge','fpahk','caritas']},{l:'Set limits / avoid secluded places / healthy lifestyle',w:['limit','boundary','secluded','quiet','healthy','lifestyle','exercise']}],
+    model:'Any 2 (1m each): Stay away from pornography / Acquire correct sexual knowledge / Set limits together / Avoid quiet/secluded places / Establish healthy lifestyles.' }
+];
+
+/* ==========================================================================
+   5. 6 COMPLETE CASE DRQs (LEVEL 3)
+   ========================================================================== */
+const CASES = {
+  c1: {
+    u:'u1', title:'Case 1 (U1 WB — 14 Marks): Alice & Jacob',
+    story:'S5 students Jacob and Alice dated for 2 years, aiming for HKDSE. Later Alice decided to study art in Germany; both became busy and lacked common topics. On their 3rd anniversary, Alice met Jacob in a coffee shop, explained her priority, and broke up. Later Alice saw Jacob depressed and blamed herself. Three months later, Jacob called to say he accepted the breakup, thanked her, and wished her well; Alice encouraged him for HKDSE.',
+    qs:[
+      { id:'drq_c1_1', marks:4, q:'Q1 (4m): State two reasons why Alice and Jacob break up.',
+        pts:[{l:'Different life goals (Germany vs HKDSE / lack common topics)',w:['goal','germany','art','topic']},{l:'Less time spent together (busy with studies / lack time & energy)',w:['time','busy','stud','energy']}],
+        model:'• Different life goals (1): Alice decided to study in Germany, causing lack of common topics (1).\n• Less time spent together (1): Both busy with studies and lacked time/energy (1).' },
+      { id:'drq_c1_2', marks:4, q:'Q2 (4m): Appropriateness (2m) and room for improvement (2m) in Alice\'s breakup handling.',
+        pts:[{l:'Appropriateness: Place (coffee shop, safe) OR Thing (explained clearly)',w:['place','coffee','safe','thing','explain','clear']},{l:'Improvement: Time (not 3rd anniversary) OR Person (avoid excessive self-blame)',w:['time','anniversary','person','self-blam','blame']}],
+        model:'• Appropriateness (2m): Place — coffee shop ensures safety [OR Thing — explained reasons clearly].\n• Improvement (2m): Time — should not break up on 3rd anniversary [OR Person — avoid excessive self-blame].' },
+      { id:'drq_c1_3', marks:6, q:'Q3 (6m): What does the breakup reflect about Alice\'s and Jacob\'s attitudes towards love?',
+        pts:[{l:'Shared: Correct understanding & positive values',w:['correct understanding','positive value']},{l:'Alice: Rational, recognises needs, encourages Jacob',w:['alice','rational','need','encourag']},{l:'Jacob: Calms down, respects Alice, thanks & wishes her well',w:['jacob','respect','thank','wish','accept']}],
+        model:'• Shared (1m): Correct understanding & positive values.\n• Alice (2m): Rational, recognises educational goal; encourages Jacob.\n• Jacob (3m): Calms down, respects Alice\'s needs; calls to thank and wish her well.' }
+    ]
+  },
+  c2: {
+    u:'u1', title:'Case 2 (U1 TB Activities): Ken & Yanny / Eva & Ben / May & Joe',
+    story:'Part A (Ken & Yanny): F.3 lovers argue — Ken has no money for theme park tickets and has a final exam tomorrow; Yanny accuses him of lying and never spending time with her.\nPart B (May & Joe): Joe ignored May\'s calls after entering university and broke up by phone while May was at the beach, admitting he hadn\'t dared break up on her birthday at their first-date restaurant.',
+    qs:[
+      { id:'drq_c2_1', marks:6, q:'Q1 (6m): Identify Ken & Yanny\'s problems across Time, Financial, and Emotional/Communication skills.',
+        pts:[{l:'Time management (final exam vs anniversary dinner)',w:['time','exam','dinner']},{l:'Financial management (theme park tickets / money)',w:['financ','money','ticket','theme park']},{l:'Emotional & communication (angry, blaming)',w:['emotion','communicat','angry','blame']}],
+        model:'• Time (2m): Exam tomorrow vs dinner.\n• Financial (2m): Lacks money for theme park; measuring love by money.\n• Emotional/Comm (2m): Angry blaming instead of empathetic communication.' },
+      { id:'drq_c2_2', marks:4, q:'Q2 (4m): Evaluate Joe\'s and May\'s breakup handling using Time, Place, Person, or Thing.',
+        pts:[{l:'Proper: Joe avoided breaking up on birthday / first-date restaurant',w:['birthday','first date','proper','avoid']},{l:'Improvement: Cut off contact / phone at beach / May overly emotional',w:['contact','phone','beach','emotional','hung up','explain']}],
+        model:'• Proper (2m): Avoided birthday and first-date restaurant.\n• Improvement (2m): Should not cut off contact or break up by phone at beach; May should stay calm and listen.' }
+    ]
+  },
+  c3: {
+    u:'u2', title:'Case 3 (U2 TB Activity 2.1 — 16 Marks): Sam & Shirley',
+    story:'Sam invites Shirley to his empty home tomorrow while his parents are at work to study and watch "exciting" (18+) videos. Shirley refuses, citing Sam\'s buddy Daniel, whose 15-year-old girlfriend had unwanted pregnancy, abortion, depression, and legal consequences. Sam agrees to study at the library instead.',
+    qs:[
+      { id:'drq_c3_1', marks:6, q:'Q1 (6m): Identify and explain two factors that may lead to uncontrollable sexual impulses.',
+        pts:[{l:'Pornographic info ("exciting" 18+ videos)',w:['porn','video','18+']},{l:'Secluded/quiet environment (alone at empty home)',w:['alone','home','quiet','secluded']}],
+        model:'• Pornographic info (3m): 18+ videos arouse sexual desires.\n• Secluded environment (3m): Being alone at an empty home makes self-control hard.' },
+      { id:'drq_c3_2', marks:6, q:'Q2 (6m): List and explain two principles Sam and Shirley considered.',
+        pts:[{l:'Protect physical & mental health (unwanted pregnancy, abortion, depression)',w:['health','pregnan','abortion','depression']},{l:'Obey the law / Respect wishes (15-year-old -> legal responsibility)',w:['law','legal','15','16','respect','wish']}],
+        model:'Any 2 (3m each): Protect physical & mental health / Obey the law / Respect partner\'s wishes.' },
+      { id:'drq_c3_3', marks:4, q:'Q3 (4m): Suggest two methods to prevent going beyond the boundary of intimacy.',
+        pts:[{l:'Avoid pornography / firmly refuse',w:['porn','refuse','boundary','limit']},{l:'Avoid secluded places / meet in public (library)',w:['library','public','secluded','quiet']}],
+        model:'• Stay away from pornography & firmly refuse (2).\n• Avoid secluded places & study in public places like the library (2).' }
+    ]
+  },
+  c4: {
+    u:'u2', title:'Case 4 (U2 TB Activity 2.2 — 13 Marks): Hugo & Kate',
+    story:'DSE candidates Hugo and Kate studied alone at home and had sex (Kate mistakenly thought safe-period prevented pregnancy). Three months later Kate was pregnant. Hugo\'s parents questioned his financial independence & mental readiness; Kate\'s parents asked if she would give up studying abroad.',
+    qs:[
+      { id:'drq_c4_1', marks:4, q:'Q1 (4m): Identify two causes of unwed pregnancy in this case.',
+        pts:[{l:'Lack of self-control / alone at home',w:['self-control','impulse','alone','home']},{l:'Insufficient knowledge of contraception (safe-period myth)',w:['contraception','safe-period','safe period','knowledge']}],
+        model:'① Lack of self-control while alone at home (2).\n② Insufficient knowledge of contraception (trusted safe-period) (2).' },
+      { id:'drq_c4_2', marks:9, q:'Q2 (9m): Analyse difficulties from (a) Physical & mental health, (b) Life plans, and (c) Family relationship (3m each).',
+        pts:[{l:'Health: stress, anxiety, not ready to be mother',w:['stress','anxiety','mother','health']},{l:'Life plans: DSE, give up studying abroad',w:['dse','abroad','plan','stud']},{l:'Family: conflicts, financial & childcare burdens',w:['conflict','financial','childcare','parent','burden']}],
+        model:'• Health (3m): Huge physical/emotional stress; Kate not ready to be a mother.\n• Life plans (3m): Disrupts DSE & Kate\'s goal of studying abroad.\n• Family (3m): Triggers conflicts, financial & childcare burdens on both families.' }
+    ]
+  },
+  c5: {
+    u:'u2', title:'Case 5 (U2 WB — 18 Marks): Ella & Leo / Mandy & Mark',
+    story:'Case 1: S3 lovers Ella & Leo met at Leo\'s home. Leo asked for sex as "proof of love" and threatened to break up when Ella refused, so she reluctantly agreed.\nCase 2: S3 lovers Mandy & Mark: Mandy checked Mark\'s phone, banned female friends, threatened to harm him if he disobeyed, and slapped & scolded him in a restaurant.',
+    qs:[
+      { id:'drq_c5_1', marks:6, q:'Q1 (6m): Identify and explain the deviant behaviours in Case 1 and Case 2.',
+        pts:[{l:'Case 1: Pre-marital sex & Emotional blackmail (threatened breakup)',w:['pre-marital','proof','blackmail','break up']},{l:'Case 2: Emotional blackmail (harm) & Dating violence (slapped & scolded)',w:['dating violence','physical','psychological','slap','scold','insult']}],
+        model:'• Case 1: Pre-marital sex (proof of love) & Emotional blackmail (threatened breakup).\n• Case 2: Emotional blackmail (threatened harm) & Dating violence (slapped & insulted in public).' },
+      { id:'drq_c5_2', marks:4, q:'Q2 (4m): Explain two potential consequences (2m each).',
+        pts:[{l:'Unwed pregnancy / Leo\'s legal responsibility (minor, if applicable)',w:['pregnan','legal','minor','law']},{l:'Mark\'s health / Mandy\'s legal responsibility (injury/intimidation)',w:['health','injury','intimidation','abuse']}],
+        model:'Any 2 (2m each): Unwed pregnancy / Leo\'s legal responsibility (note: do not deduce exact age solely from S3) / Mark\'s physical & mental health / Mandy\'s legal responsibility for injury & intimidation.' },
+      { id:'drq_c5_3', marks:8, q:'Q3 (8m): Give ONE suggestion to each: Ella, Leo, Mandy, Mark (2m each).',
+        pts:[{l:'Ella: do not ignore wishes / stick to limits',w:['ella','wish','limit','alone']},{l:'Leo: respect wishes / committed love',w:['leo','respect','committed','communicat']},{l:'Mandy: equality, respect & trust / manage emotions',w:['mandy','equal','trust','emotion']},{l:'Mark: right to refuse / express feelings bravely',w:['mark','refuse','right','brave']}],
+        model:'• Ella: Do not ignore own wishes.\n• Leo: Communicate & respect wishes.\n• Mandy: Equality, respect & trust; manage emotions.\n• Mark: Know right to refuse & bravely express feelings.' }
+    ]
+  },
+  c6: {
+    u:'u2', title:'Case 6 (U2 TB Issue Analysis — T-E-S): Freddy & Karen',
+    story:'Freddy dated "Karen" online within a week and bought her luxury gifts (a bag). When Freddy ran out of money and stopped buying gifts, Karen deleted her account; Freddy\'s friend found Karen used a Korean girl idol\'s photo.',
+    qs:[
+      { id:'drq_c6_1', marks:4, q:'Q1 (4m): Write a T-E-S paragraph explaining PSYCHOLOGICAL HARM.',
+        pts:[{l:'Topic: emotional distress / psychological harm',w:['psychological','emotional','distress']},{l:'Example: Korean idol photo, virtual love, deleted account',w:['idol','photo','virtual','delete','betray']},{l:'Summary: online love traps cause psychological harm',w:['seen','therefore','harm']}],
+        model:'[T] Firstly, adolescents cheated by online lovers suffer emotional distress.\n[E] Karen used a Korean idol\'s photo to start a virtual relationship and deleted her account when Freddy stopped buying gifts.\n[S] It can be seen that online love traps cause serious psychological harm.' },
+      { id:'drq_c6_2', marks:4, q:'Q2 (4m): Write a T-E-S paragraph explaining FINANCIAL LOSS.',
+        pts:[{l:'Topic: money scammed / financial loss',w:['financial','money','scam','loss']},{l:'Example: luxury bag/gifts until income could not cover expenses',w:['bag','gift','income','expense']},{l:'Summary: leads to financial loss',w:['seen','therefore','loss']}],
+        model:'[T] Secondly, adolescents may suffer financial loss by being scammed into buying gifts.\n[E] Karen asked Freddy to buy luxury gifts like a bag until his income could not cover expenses.\n[S] It can be seen that online love traps lead to financial loss.' }
+    ]
+  }
+};
+
+/* ==========================================================================
+   6. STATE & INIT
+   ========================================================================== */
+const STORE_KEY = 'ces_m31_v4_mobile';
+let S = { fc:{}, rec:{}, font:17, zh:true };
+let activeBlankEl = null;
+
+function loadS() { try { const r = localStorage.getItem(STORE_KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch(e){} }
+function saveS() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e){} updateBadges(); }
+
+function initApp() {
+  loadS();
+  applyFont();
+  applyZh();
+
+  document.querySelectorAll('#mainNav .nav-tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+  // Password-free clean HTML download
+  document.getElementById('btnDlHtml').onclick = () => {
+    const blob = new Blob([PRISTINE_HTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'index.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已下載乾淨的 index.html！');
+  };
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('btnTop').classList.toggle('show', window.scrollY > 320);
+  });
+
+  renderAllInstantReviews();
+  buildFcDeck();
+  renderGlossary();
+  renderAllPractice();
+  switchCase('c1');
+  updateBadges();
+}
+
+function setFont(px) { S.font = px; applyFont(); saveS(); }
+function applyFont() {
+  document.documentElement.style.setProperty('--fs-base', S.font + 'px');
+  document.documentElement.style.setProperty('--fs-zh', Math.max(15, S.font - 1.5) + 'px');
+  const map = { 15:'btnF1', 17:'btnF2', 19.5:'btnF3', 22:'btnF4' };
+  ['btnF1','btnF2','btnF3','btnF4'].forEach(id => document.getElementById(id).classList.toggle('active', map[S.font]===id));
+}
+function toggleZh() { S.zh = !S.zh; applyZh(); saveS(); }
+function applyZh() {
+  document.body.classList.toggle('hide-zh', !S.zh);
+  const b = document.getElementById('btnZh');
+  b.textContent = S.zh ? '中譯: 開' : '中譯: 關';
+  b.classList.toggle('active', S.zh);
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('#mainNav .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'progress') { renderProgress(); renderMistakes(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showU1Sec(sec, btn) {
+  document.querySelectorAll('.u1-sec').forEach(el => el.style.display = (sec==='all' || el.dataset.sec===sec) ? 'block' : 'none');
+  document.querySelectorAll('#u1Pills .pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = { '1.1':0, '1.2':1, '1.3':2, 'all':3 }[sec];
+    document.querySelectorAll('#u1Pills .pill-btn')[idx].classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showU2Sec(sec, btn) {
+  document.querySelectorAll('.u2-sec').forEach(el => el.style.display = (sec==='all' || el.dataset.sec===sec) ? 'block' : 'none');
+  document.querySelectorAll('#u2Pills .pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = { '2.1':0, '2.2':1, '2.3':2, '2.4':3, 'all':4 }[sec];
+    document.querySelectorAll('#u2Pills .pill-btn')[idx].classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function jumpNote(u, sec) {
+  switchTab(u);
+  if (u === 'u1') showU1Sec(sec);
+  else showU2Sec(sec);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toastBox');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function speakEn(text) {
+  if (!('speechSynthesis' in window)) { showToast('此瀏覽器不支援語音朗讀。'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\//g, ', '));
+  u.lang = 'en-GB'; u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+/* ==========================================================================
+   7. INTERACTIVE SVGs & SPOILER-FREE INSTANT REVIEWS
+   ========================================================================== */
+const STERN_TXT = {
+  consummate:'<strong>Consummate Love 完整的愛 (I+P+C):</strong> Most ideal state; lovers are also soulmates hoping to stay together forever.',
+  companionate:'<strong>Companionate Love 友伴的愛 (I+C):</strong> Hardest to distinguish from friendship; exclusive commitment.',
+  romantic:'<strong>Romantic Love 浪漫的愛 (I+P):</strong> Sweet together, lacks commitment.',
+  fatuous:'<strong>Fatuous Love 虛幻的愛 (P+C):</strong> Quick marriage without understanding (lacks intimacy).',
+  liking:'<strong>Liking 喜歡 (I only):</strong> Deep friendship without strong physical attraction.',
+  infatuation:'<strong>Infatuation 迷戀 (P only):</strong> Obsessing with external qualities without spiritual communication.',
+  empty:'<strong>Empty Love 空愛 (C only):</strong> Lacks attraction or comfort; maintained only for certain reasons.'
+};
+function showStern(k) { document.getElementById('sternInfo').innerHTML = STERN_TXT[k] || ''; }
+
+const HALL_TXT = {
+  intimate:'<strong>Intimate Distance 親密距離 (0–46 cm):</strong> Lovers, Family.',
+  personal:'<strong>Personal Distance 個人距離 (46–120 cm):</strong> Friends, Relatives.',
+  social:'<strong>Social Distance 社交距離 (1.2–3.6 m):</strong> Colleagues, Schoolmates.',
+  public:'<strong>Public Distance 公共距離 (3.6–7.6 m):</strong> Strangers, Performers & public.'
+};
+function showHall(k) { document.getElementById('hallInfo').innerHTML = HALL_TXT[k] || ''; }
+
+function renderAllInstantReviews() {
+  Object.keys(INSTANT_REVIEWS).forEach(id => {
+    const ir = INSTANT_REVIEWS[id];
+    const container = document.getElementById(id);
+    if (!container) return;
+    let bCount = 0;
+    const linesHtml = ir.items.map(it => {
+      const h = it.text.replace(/\[(\d+)\]/g, () => {
+        const bid = `${id}_b${bCount++}`;
+        return `<input type="text" class="text-inp ir-inp" data-ir="${id}" id="${bid}" placeholder="輸入答案..." onfocus="setActiveBlank(this)">`;
+      });
+      return `<p style="margin:8px 0; line-height:2.1;">• ${h}</p>`;
+    }).join('');
+    const chipsHtml = ir.bank.map(w => `<button type="button" class="wb-chip" onclick="fillIrChip('${id}','${w.replace(/'/g,"\\'")}')">${w}</button>`).join('');
+    container.innerHTML = `
+      <span class="badge b-tip">${ir.title}</span>
+      <div style="font-size:14px; color:var(--zh-text);">點擊下方詞庫或直接輸入填寫空格（先作答，再核對）：</div>
+      <div class="wb-chips">${chipsHtml}</div>
+      ${linesHtml}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="checkIr('${id}')">核對答案 Check</button>
+        <button class="btn btn-outline btn-sm" onclick="showIr('${id}')">顯示答案 Show</button>
+        <button class="btn btn-soft btn-sm" onclick="resetIr('${id}')">重設 Reset</button>
+      </div>
+      <div class="fb-box" id="fb-${id}"></div>
+    `;
+  });
+}
+
+function setActiveBlank(el) {
+  document.querySelectorAll('.active-blank').forEach(x => x.classList.remove('active-blank'));
+  activeBlankEl = el;
+  el.classList.add('active-blank');
+}
+function fillIrChip(id, word) {
+  let target = (activeBlankEl && activeBlankEl.dataset.ir === id) ? activeBlankEl : null;
+  if (!target) {
+    const inputs = [...document.querySelectorAll(`#${id} .ir-inp`)];
+    target = inputs.find(i => !i.value.trim()) || inputs[0];
+  }
+  if (target) {
+    target.value = word;
+    target.classList.remove('ok','bad');
+    const inputs = [...document.querySelectorAll(`#${id} .ir-inp`)];
+    const next = inputs.find(i => !i.value.trim());
+    if (next) setActiveBlank(next);
+  }
+}
+function checkIr(id) {
+  const ir = INSTANT_REVIEWS[id];
+  const allAns = []; ir.items.forEach(it => it.ans.forEach(a => allAns.push(a)));
+  let ok = 0;
+  allAns.forEach((list, i) => {
+    const inp = document.getElementById(`${id}_b${i}`);
+    const v = (inp.value||'').trim().toLowerCase();
+    const match = list.some(a => a.toLowerCase() === v);
+    inp.classList.remove('ok','bad'); inp.classList.add(match ? 'ok' : 'bad');
+    if (match) ok++;
+  });
+  const fb = document.getElementById('fb-'+id);
+  fb.className = 'fb-box show ' + (ok===allAns.length ? 'fb-green' : ok>0 ? 'fb-amber' : 'fb-red');
+  fb.innerHTML = ok===allAns.length
+    ? `✅ <strong>全對！(${ok}/${allAns.length})</strong> 做得好！`
+    : `⚠️ <strong>答對 ${ok}/${allAns.length} 格。</strong> 紅色空格可再試或按「顯示答案」。`;
+}
+function showIr(id) {
+  const ir = INSTANT_REVIEWS[id];
+  const allAns = []; ir.items.forEach(it => it.ans.forEach(a => allAns.push(a)));
+  allAns.forEach((list, i) => {
+    const inp = document.getElementById(`${id}_b${i}`);
+    inp.value = list[0]; inp.classList.remove('bad'); inp.classList.add('ok');
+  });
+}
+function resetIr(id) {
+  document.querySelectorAll(`#${id} .ir-inp`).forEach(i => { i.value=''; i.classList.remove('ok','bad','active-blank'); });
+  const fb = document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML='';
+}
+
+// TB U2 p.35 Spoiler-Free Data Reading
+function checkDrU2() {
+  const checks = [
+    document.getElementById('dr2_1').value === 'pregnancy',
+    document.getElementById('dr2_2').value.trim().replace('%','') === '50',
+    document.getElementById('dr2_3').value.trim().toLowerCase() === 'contraception',
+    document.getElementById('dr2_4').value === 'stds',
+    document.getElementById('dr2_5').value.trim().replace('%','') === '63',
+    document.getElementById('dr2_6').value.trim().replace('%','') === '74',
+    document.getElementById('dr2_7').value === 'male'
+  ];
+  const c = checks.filter(Boolean).length;
+  const fb = document.getElementById('fb-dr2');
+  fb.className = 'fb-box show ' + (c===7 ? 'fb-green' : c>0 ? 'fb-amber' : 'fb-red');
+  fb.innerHTML = c===7
+    ? '✅ <strong>7/7 全對！</strong> 數據分析完全正確！'
+    : `⚠️ <strong>答對 ${c}/7 格。</strong> 可檢查表格數字或按「顯示答案」。`;
+}
+function showDrU2() {
+  document.getElementById('dr2_1').value = 'pregnancy';
+  document.getElementById('dr2_2').value = '50';
+  document.getElementById('dr2_3').value = 'contraception';
+  document.getElementById('dr2_4').value = 'stds';
+  document.getElementById('dr2_5').value = '63';
+  document.getElementById('dr2_6').value = '74';
+  document.getElementById('dr2_7').value = 'male';
+  checkDrU2();
+}
+function resetDrU2() {
+  ['dr2_1','dr2_2','dr2_3','dr2_4','dr2_5','dr2_6','dr2_7'].forEach(id => document.getElementById(id).value = '');
+  const fb = document.getElementById('fb-dr2'); fb.className='fb-box'; fb.innerHTML='';
+}
+
+/* ==========================================================================
+   8. FLASHCARDS & GLOSSARY
+   ========================================================================== */
+let fcF = 'all', fcUnmOnly = false, fcDeck = [], fcI = 0;
+function setFcFilter(f) {
+  fcF = f;
+  ['All','U1','U2'].forEach(k => document.getElementById('fc'+k).className = 'btn btn-sm ' + (f===k.toLowerCase()?'btn-primary':'btn-soft'));
+  buildFcDeck();
+}
+function toggleFcUnm() {
+  fcUnmOnly = !fcUnmOnly;
+  document.getElementById('fcUnm').textContent = fcUnmOnly ? '只看未掌握: 開' : '只看未掌握: 關';
+  buildFcDeck();
+}
+function buildFcDeck() {
+  fcDeck = FLASHCARDS.filter(x => (fcF==='all'||x.u===fcF) && (!fcUnmOnly || !S.fc[x.id]));
+  fcI = 0; renderFc();
+}
+function renderFc() {
+  document.getElementById('fcInner').classList.remove('flipped');
+  const m = Object.keys(S.fc).length;
+  document.getElementById('fcStatText').textContent = `Mastered: ${m} / ${FLASHCARDS.length}`;
+  document.getElementById('fcBar').style.width = Math.round((m/FLASHCARDS.length)*100) + '%';
+  if (!fcDeck.length) {
+    document.getElementById('fcTag').textContent = 'DONE';
+    document.getElementById('fcFrontEn').textContent = 'All cards mastered! 🎉';
+    document.getElementById('fcBackZh').textContent = '已全部掌握！';
+    document.getElementById('fcBackTip').textContent = '關閉「只看未掌握」即可重溫。';
+    return;
+  }
+  const c = fcDeck[fcI];
+  const tag = document.getElementById('fcTag');
+  tag.textContent = c.u.toUpperCase(); tag.className = 'badge ' + (c.u==='u1'?'b-u1':'b-u2');
+  document.getElementById('fcFrontEn').textContent = c.en;
+  document.getElementById('fcBackZh').textContent = c.zh;
+  document.getElementById('fcBackTip').textContent = c.tip;
+}
+function speakFc() { if (fcDeck[fcI]) speakEn(fcDeck[fcI].en); }
+function navFc(d) { if (!fcDeck.length) return; fcI = (fcI + d + fcDeck.length) % fcDeck.length; renderFc(); }
+function markFc(ok) {
+  if (!fcDeck[fcI]) return;
+  if (ok) S.fc[fcDeck[fcI].id] = true; else delete S.fc[fcDeck[fcI].id];
+  saveS();
+  if (fcUnmOnly && ok) buildFcDeck(); else navFc(1);
+}
+function renderGlossary() {
+  const q = (document.getElementById('glSearch').value||'').toLowerCase();
+  const u = document.getElementById('glUnit').value;
+  document.getElementById('glList').innerHTML = FLASHCARDS.filter(x =>
+    (u==='all'||x.u===u) && (x.en.toLowerCase().includes(q)||x.zh.includes(q)||x.tip.toLowerCase().includes(q))
+  ).map(x => `
+    <div class="v-card v-card-teal" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+      <div>
+        <span class="badge ${x.u==='u1'?'b-u1':'b-u2'}">${x.u.toUpperCase()}</span>
+        <strong>${x.en}</strong> — <span style="color:var(--teal); font-weight:700;">${x.zh}</span>
+        <div class="zh" style="margin-top:4px;">${x.tip}</div>
+      </div>
+      <button class="btn-tts" onclick="speakEn('${x.en.replace(/'/g,"\\'")}')">🔊</button>
+    </div>
+  `).join('') || '<p>找不到相關詞彙。</p>';
+}
+
+/* ==========================================================================
+   9. TIERED PRACTICE & CASE DRQs
+   ========================================================================== */
+let curPracSub = 'mcq';
+function switchPracSub(sub, btn) {
+  curPracSub = sub;
+  document.querySelectorAll('#pracPills .pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.querySelector(`#pracPills .pill-btn[data-psub="${sub}"]`).classList.add('active');
+  ['mcq','blank','corr','match','sq'].forEach(s => document.getElementById('psub-'+s).style.display = s===sub?'block':'none');
+}
+
+function renderAllPractice() {
+  const u = document.getElementById('pracUnit').value;
+  document.getElementById('psub-mcq').innerHTML = MCQS.filter(m=>u==='all'||m.u===u).map((m,i)=>`
+    <div class="card" id="qcard-${m.id}">
+      <span class="badge ${m.u==='u1'?'b-u1':'b-u2'}">${m.src}</span> <span class="badge b-l1">Level 1</span>
+      <div style="font-weight:700; margin:6px 0 10px;">${i+1}. ${m.q}</div>
+      ${m.opts.map((o,oi)=>`<label class="mcq-opt"><input type="radio" name="${m.id}" value="${oi}"><span>${String.fromCharCode(65+oi)}. ${o}</span></label>`).join('')}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="gradeMcq('${m.id}')">批改 Check</button>
+        <button class="btn btn-outline btn-sm" onclick="showMcq('${m.id}')">看答案</button>
+        <button class="btn btn-soft btn-sm" onclick="resetMcq('${m.id}')">重設</button>
+      </div>
+      <div class="fb-box" id="fb-${m.id}"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('psub-blank').innerHTML = BLANKS.filter(b=>u==='all'||b.u===u).map((b,i)=>{
+    const h = b.text.replace(/\[(\d+)\]/g, (_,n) => `<input type="text" class="text-inp" id="${b.id}_b${n}" placeholder="輸入答案...">`);
+    return `
+      <div class="card" id="qcard-${b.id}">
+        <span class="badge ${b.u==='u1'?'b-u1':'b-u2'}">${b.src}</span> <span class="badge b-l1">Level 1</span>
+        <div style="margin:8px 0; line-height:2.2; font-weight:600;">${i+1}. ${h}</div>
+        <div class="zh">提示：${b.zh}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="gradeBlank('${b.id}')">批改 Check</button>
+          <button class="btn btn-outline btn-sm" onclick="showBlank('${b.id}')">看答案</button>
+          <button class="btn btn-soft btn-sm" onclick="resetBlank('${b.id}')">重設</button>
+        </div>
+        <div class="fb-box" id="fb-${b.id}"></div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('psub-corr').innerHTML = CORRS.filter(c=>u==='all'||c.u===u).map((c,i)=>`
+    <div class="card" id="qcard-${c.id}">
+      <span class="badge ${c.u==='u1'?'b-u1':'b-u2'}">${c.src}</span> <span class="badge b-l2">Level 2</span>
+      <div style="margin:8px 0; font-weight:600;">${i+1}. ${c.sent}</div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; margin:10px 0;">
+        <label style="cursor:pointer; font-weight:700;"><input type="radio" name="${c.id}_r" value="ok" onchange="document.getElementById('${c.id}_box').style.display='none'"> ✓ 正確</label>
+        <label style="cursor:pointer; font-weight:700;"><input type="radio" name="${c.id}_r" value="err" onchange="document.getElementById('${c.id}_box').style.display='block'"> ✗ 有錯</label>
+      </div>
+      <div id="${c.id}_box" style="display:none; margin-bottom:10px;">
+        <input type="text" class="text-inp" id="${c.id}_fix" style="min-width:220px;" placeholder="輸入正確詞語...">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="gradeCorr('${c.id}')">批改 Check</button>
+        <button class="btn btn-outline btn-sm" onclick="showCorr('${c.id}')">看答案</button>
+        <button class="btn btn-soft btn-sm" onclick="resetCorr('${c.id}')">重設</button>
+      </div>
+      <div class="fb-box" id="fb-${c.id}"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('psub-match').innerHTML = MATCHES.filter(m=>u==='all'||m.u===u).map(m=>`
+    <div class="card" id="qcard-${m.id}">
+      <span class="badge ${m.u==='u1'?'b-u1':'b-u2'}">${m.u.toUpperCase()}</span> <span class="badge b-l2">Level 2</span>
+      <h3 class="sec-title" style="margin-top:6px;">${m.title}</h3>
+      ${m.pairs.map((p,pi)=>`
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="margin-bottom:6px;"><strong>${pi+1}.</strong> ${p.p}</div>
+          <select class="sel-inp" style="width:100%;" id="${m.id}_s${pi}">
+            <option value="">-- 選擇配對 --</option>
+            ${m.opts.map(o=>`<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+      `).join('')}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="gradeMatch('${m.id}')">批改本組</button>
+        <button class="btn btn-outline btn-sm" onclick="showMatch('${m.id}')">看答案</button>
+        <button class="btn btn-soft btn-sm" onclick="resetMatch('${m.id}')">重設</button>
+      </div>
+      <div class="fb-box" id="fb-${m.id}"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('psub-sq').innerHTML = SHORT_QS.filter(s=>u==='all'||s.u===u).map(s=>`
+    <div class="card" id="qcard-${s.id}">
+      <span class="badge ${s.u==='u1'?'b-u1':'b-u2'}">${s.src}</span> <span class="badge b-l2">Level 2</span>
+      <div style="font-weight:700; margin-top:6px;">${s.q}</div>
+      <textarea class="area-inp" id="ta-${s.id}" placeholder="請以英文作答..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="gradeRubric('${s.id}','sq')">核對要點 Grade</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleModel('mod-${s.id}')">示範答案</button>
+        <button class="btn btn-soft btn-sm" onclick="resetRubric('${s.id}')">重設</button>
+      </div>
+      <div class="fb-box" id="fb-${s.id}"></div>
+      <div class="v-card v-card-gold" id="mod-${s.id}" style="display:none; margin-top:10px; white-space:pre-line;"><strong>📝 Model Answer:</strong>\n${s.model}</div>
+    </div>
+  `).join('');
+}
+
+function checkAllCurrentPracTab() {
+  const u = document.getElementById('pracUnit').value;
+  if (curPracSub==='mcq') MCQS.filter(m=>u==='all'||m.u===u).forEach(m=>{ if(document.querySelector(`input[name="${m.id}"]:checked`)) gradeMcq(m.id); });
+  if (curPracSub==='blank') BLANKS.filter(b=>u==='all'||b.u===u).forEach(b=>gradeBlank(b.id));
+  if (curPracSub==='corr') CORRS.filter(c=>u==='all'||c.u===u).forEach(c=>{ if(document.querySelector(`input[name="${c.id}_r"]:checked`)) gradeCorr(c.id); });
+  if (curPracSub==='match') MATCHES.filter(m=>u==='all'||m.u===u).forEach(m=>gradeMatch(m.id));
+  if (curPracSub==='sq') SHORT_QS.filter(s=>u==='all'||s.u===u).forEach(s=>{ if((document.getElementById('ta-'+s.id).value||'').trim()) gradeRubric(s.id,'sq'); });
+  showToast('已批改本頁已作答題目！');
+}
+
+function gradeMcq(id) {
+  const m = MCQS.find(x=>x.id===id);
+  const sel = document.querySelector(`input[name="${id}"]:checked`);
+  const fb = document.getElementById('fb-'+id);
+  if (!sel) { fb.className='fb-box show fb-amber'; fb.innerHTML='請先選擇答案。'; return; }
+  const ok = parseInt(sel.value,10) === m.ans;
+  S.rec[id] = { score:ok?1:0, max:1, status:ok?'correct':'wrong', u:m.u, cat:'mcq', src:m.src, q:m.q, tab:'practice', sub:'mcq' };
+  saveS();
+  fb.className = 'fb-box show ' + (ok?'fb-green':'fb-red');
+  fb.innerHTML = ok ? `✅ <strong>答對了！</strong> ${m.exp}` : `❌ <strong>還未答對。</strong> 正確答案：<strong>${String.fromCharCode(65+m.ans)}. ${m.opts[m.ans]}</strong><br>${m.exp}`;
+}
+function showMcq(id) {
+  const m = MCQS.find(x=>x.id===id);
+  const fb = document.getElementById('fb-'+id);
+  fb.className='fb-box show fb-green';
+  fb.innerHTML=`💡 <strong>答案：</strong>${String.fromCharCode(65+m.ans)}. ${m.opts[m.ans]}<br>${m.exp}`;
+}
+function resetMcq(id) {
+  document.querySelectorAll(`input[name="${id}"]`).forEach(r=>r.checked=false);
+  const fb=document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML='';
+}
+
+function gradeBlank(id) {
+  const b = BLANKS.find(x=>x.id===id);
+  let c = 0;
+  b.ans.forEach((list,i)=>{
+    const inp = document.getElementById(`${id}_b${i}`);
+    const ok = list.some(a => a.toLowerCase() === (inp.value||'').trim().toLowerCase());
+    inp.classList.remove('ok','bad'); inp.classList.add(ok?'ok':'bad');
+    if (ok) c++;
+  });
+  const max = b.ans.length, st = c===max?'correct':c>0?'partial':'wrong';
+  S.rec[id] = { score:c, max, status:st, u:b.u, cat:'blank', src:b.src, q:b.text.replace(/\[\d+\]/g,'____'), tab:'practice', sub:'blank' };
+  saveS();
+  const fb = document.getElementById('fb-'+id);
+  fb.className = 'fb-box show ' + (st==='correct'?'fb-green':st==='partial'?'fb-amber':'fb-red');
+  fb.innerHTML = st==='correct' ? `✅ <strong>全對 (${c}/${max})！</strong>` : `<strong>得分：${c}/${max}。</strong> 參考答案：<strong>${b.ans.map(a=>a[0]).join(' / ')}</strong>`;
+}
+function showBlank(id) {
+  const b = BLANKS.find(x=>x.id===id);
+  b.ans.forEach((l,i)=>{ const inp=document.getElementById(`${id}_b${i}`); inp.value=l[0]; inp.classList.remove('bad'); inp.classList.add('ok'); });
+}
+function resetBlank(id) {
+  const b = BLANKS.find(x=>x.id===id);
+  b.ans.forEach((_,i)=>{ const inp=document.getElementById(`${id}_b${i}`); inp.value=''; inp.classList.remove('ok','bad'); });
+  const fb=document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML='';
+}
+
+function gradeCorr(id) {
+  const c = CORRS.find(x=>x.id===id);
+  const sel = document.querySelector(`input[name="${id}_r"]:checked`);
+  const fb = document.getElementById('fb-'+id);
+  if (!sel) { fb.className='fb-box show fb-amber'; fb.innerHTML='請先判斷句子是否正確。'; return; }
+  let score=0, st='wrong';
+  if (c.isCorrect) { if (sel.value==='ok') { score=1; st='correct'; } }
+  else if (sel.value==='err') {
+    const v = (document.getElementById(id+'_fix').value||'').trim().toLowerCase();
+    if (c.fix.some(f=>f===v)) { score=1; st='correct'; } else { score=0.5; st='partial'; }
+  }
+  S.rec[id] = { score, max:1, status:st, u:c.u, cat:'corr', src:c.src, q:c.sent.replace(/<[^>]+>/g,''), tab:'practice', sub:'corr' };
+  saveS();
+  fb.className = 'fb-box show ' + (st==='correct'?'fb-green':st==='partial'?'fb-amber':'fb-red');
+  fb.innerHTML = st==='correct' ? `✅ <strong>答對了！</strong> ${c.zh}` : st==='partial' ? `⚠️ <strong>部分正確：</strong>正確詞語為 <strong>${c.fix[0]}</strong>。${c.zh}` : `❌ <strong>還未答對。</strong> ${c.isCorrect?'句子原本正確。':'應改為 <strong>'+c.fix[0]+'</strong>。'} ${c.zh}`;
+}
+function showCorr(id) {
+  const c = CORRS.find(x=>x.id===id);
+  const fb=document.getElementById('fb-'+id); fb.className='fb-box show fb-green';
+  fb.innerHTML = c.isCorrect ? `💡 <strong>✓ 正確。</strong> ${c.zh}` : `💡 <strong>✗ 有錯 → ${c.fix[0]}</strong> (${c.zh})`;
+}
+function resetCorr(id) {
+  document.querySelectorAll(`input[name="${id}_r"]`).forEach(r=>r.checked=false);
+  document.getElementById(id+'_fix').value=''; document.getElementById(id+'_box').style.display='none';
+  const fb=document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML='';
+}
+
+function gradeMatch(id) {
+  const m = MATCHES.find(x=>x.id===id);
+  let c = 0;
+  m.pairs.forEach((p,pi)=>{
+    const s = document.getElementById(`${id}_s${pi}`);
+    if (s.value === p.a) { c++; s.style.borderColor='#15803D'; } else s.style.borderColor='#B91C1C';
+  });
+  const max = m.pairs.length, st = c===max?'correct':c>0?'partial':'wrong';
+  S.rec[id] = { score:c, max, status:st, u:m.u, cat:'match', src:m.title, q:m.title, tab:'practice', sub:'match' };
+  saveS();
+  const fb=document.getElementById('fb-'+id);
+  fb.className = 'fb-box show ' + (st==='correct'?'fb-green':st==='partial'?'fb-amber':'fb-red');
+  fb.innerHTML = st==='correct' ? `✅ <strong>全對 (${c}/${max})！</strong>` : `<strong>得分：${c}/${max}。</strong> 請檢查紅色選項。`;
+}
+function showMatch(id) {
+  const m = MATCHES.find(x=>x.id===id);
+  m.pairs.forEach((p,pi)=>{ const s=document.getElementById(`${id}_s${pi}`); s.value=p.a; s.style.borderColor='#15803D'; });
+}
+function resetMatch(id) {
+  const m = MATCHES.find(x=>x.id===id);
+  m.pairs.forEach((_,pi)=>{ const s=document.getElementById(`${id}_s${pi}`); s.value=''; s.style.borderColor=''; });
+  const fb=document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML='';
+}
+
+function switchCase(cid, btn) {
+  document.querySelectorAll('#casePills .pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = { c1:0, c2:1, c3:2, c4:3, c5:4, c6:5 }[cid];
+    document.querySelectorAll('#casePills .pill-btn')[idx].classList.add('active');
+  }
+  const cg = CASES[cid];
+  document.getElementById('caseContainer').innerHTML = `
+    <div class="card card-gold">
+      <span class="badge ${cg.u==='u1'?'b-u1':'b-u2'}">${cg.u.toUpperCase()}</span> <span class="badge b-l3">Level 3</span>
+      <h3 class="sec-title" style="margin-top:6px;">${cg.title}</h3>
+      <p style="white-space:pre-line;">${cg.story}</p>
+    </div>
+    ${cg.qs.map(q=>`
+      <div class="card" id="qcard-${q.id}">
+        <div style="font-weight:700; color:var(--teal);">${q.q}</div>
+        <textarea class="area-inp" id="ta-${q.id}" placeholder="請以英文作答 (Concept + Evidence + Explanation)..."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="gradeRubric('${q.id}','case','${cid}')">核對要點 Grade</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleModel('mod-${q.id}')">示範答案</button>
+          <button class="btn btn-soft btn-sm" onclick="resetRubric('${q.id}')">重設</button>
+        </div>
+        <div class="fb-box" id="fb-${q.id}"></div>
+        <div class="v-card v-card-gold" id="mod-${q.id}" style="display:none; margin-top:10px; white-space:pre-line;"><strong>📝 Model Answer &amp; Marking Scheme:</strong>\n${q.model}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function gradeRubric(id, cat, cid) {
+  let obj, u, src, tab, sub;
+  if (cat==='sq') { obj=SHORT_QS.find(x=>x.id===id); u=obj.u; src=obj.src; tab='practice'; sub='sq'; }
+  else { const cg=CASES[cid]; obj=cg.qs.find(x=>x.id===id); u=cg.u; src=cg.title; tab='cases'; sub=cid; }
+  const txt = (document.getElementById('ta-'+id).value||'').toLowerCase();
+  const fb = document.getElementById('fb-'+id);
+  if (txt.trim().length < 4) { fb.className='fb-box show fb-amber'; fb.innerHTML='請先輸入答案。'; return; }
+  const hit=[], miss=[];
+  obj.pts.forEach(p => { if (p.w.some(w=>txt.includes(w))) hit.push(p.l); else miss.push(p.l); });
+  const ratio = hit.length / obj.pts.length;
+  const est = Math.round(ratio * obj.marks);
+  const st = ratio>=0.8?'correct':ratio>=0.3?'partial':'wrong';
+  S.rec[id] = { score:est, max:obj.marks, status:st, u, cat, src, q:obj.q, tab, sub };
+  saveS();
+  fb.className = 'fb-box show ' + (st==='correct'?'fb-green':st==='partial'?'fb-amber':'fb-red');
+  fb.innerHTML = `<strong>預估分數：~${est} / ${obj.marks} 分</strong><br>${hit.map(h=>`<span class="chip-ok">✔ ${h}</span>`).join('')}${miss.map(m=>`<span class="chip-miss">✘ ${m}</span>`).join('')}<div style="font-size:13.5px; margin-top:6px;"><em>規則批改僅供參考，請配合示範答案自核。</em></div>`;
+}
+function toggleModel(id) { const el=document.getElementById(id); el.style.display=el.style.display==='none'?'block':'none'; }
+function resetRubric(id) { document.getElementById('ta-'+id).value=''; const fb=document.getElementById('fb-'+id); fb.className='fb-box'; fb.innerHTML=''; }
+
+/* ==========================================================================
+   10. MISTAKES & PROGRESS DASHBOARD
+   ========================================================================== */
+function getTotalItems() {
+  let cQs = 0; Object.values(CASES).forEach(c => cQs += c.qs.length);
+  return MCQS.length + BLANKS.length + CORRS.length + MATCHES.length + SHORT_QS.length + cQs;
+}
+
+function updateBadges() {
+  const entries = Object.values(S.rec);
+  const mistakes = entries.filter(e => e.status==='wrong' || e.status==='partial');
+  document.getElementById('navMistakeCount').textContent = mistakes.length;
+  const tot = getTotalItems();
+  const compPct = Math.round((entries.length / tot) * 100);
+  const earned = entries.reduce((a,b)=>a+b.score, 0), attMax = entries.reduce((a,b)=>a+b.max, 0);
+  const acc = attMax>0 ? Math.round((earned/attMax)*100)+'%' : '—';
+  const fcM = Object.keys(S.fc).length;
+  document.getElementById('homeStats').innerHTML = `
+    <div style="background:rgba(255,255,255,0.12); padding:12px; border-radius:12px;"><div style="font-size:13px; color:#CBD5E1;">完成率 Completion</div><div style="font-size:1.3em; font-weight:800; color:var(--gold-bright);">${compPct}% (${entries.length}/${tot})</div></div>
+    <div style="background:rgba(255,255,255,0.12); padding:12px; border-radius:12px;"><div style="font-size:13px; color:#CBD5E1;">已作答得分率 Accuracy</div><div style="font-size:1.3em; font-weight:800; color:var(--gold-bright);">${acc}</div></div>
+    <div style="background:rgba(255,255,255,0.12); padding:12px; border-radius:12px;"><div style="font-size:13px; color:#CBD5E1;">閃卡掌握 Flashcards</div><div style="font-size:1.3em; font-weight:800; color:var(--gold-bright);">${fcM} / ${FLASHCARDS.length}</div></div>
+  `;
+}
+
+function renderProgress() {
+  const entries = Object.values(S.rec);
+  const tot = getTotalItems();
+  const compPct = Math.round((entries.length / tot) * 100);
+  const earned = entries.reduce((a,b)=>a+b.score, 0), attMax = entries.reduce((a,b)=>a+b.max, 0);
+  const acc = attMax>0 ? Math.round((earned/attMax)*100)+'%' : '—';
+  const fcM = Object.keys(S.fc).length;
+  let cTot = 0; Object.values(CASES).forEach(c => cTot += c.qs.length);
+  const cats = [
+    { k:'mcq', n:'選擇題 MCQs', t:MCQS.length },
+    { k:'blank', n:'填充題 Blanks', t:BLANKS.length },
+    { k:'corr', n:'改正題 Correction', t:CORRS.length },
+    { k:'match', n:'配對題 Matching', t:MATCHES.length },
+    { k:'sq', n:'短答題 Short Qs', t:SHORT_QS.length },
+    { k:'case', n:'個案題 Case DRQs', t:cTot }
+  ];
+  const catHtml = cats.map(c => {
+    const l = entries.filter(e=>e.cat===c.k);
+    const eP = l.reduce((a,b)=>a+b.score,0), mP = l.reduce((a,b)=>a+b.max,0);
+    return `<div class="v-card v-card-teal"><strong>${c.n}</strong><div class="prog-track"><div class="prog-fill" style="width:${Math.round((l.length/c.t)*100)}%"></div></div><div style="font-size:14.5px;">完成：<strong>${l.length}/${c.t}</strong> • 得分率：<strong>${mP>0?Math.round((eP/mP)*100)+'%':'未作答'}</strong></div></div>`;
+  }).join('');
+
+  document.getElementById('progressDash').innerHTML = `
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card card-teal" style="margin:0;"><div style="font-size:14px; color:#CBD5E1;">完成率 Completion</div><div style="font-size:1.7em; font-weight:800; color:var(--gold-bright);">${compPct}%</div><div style="font-size:13.5px;">${entries.length} / ${tot} 題</div></div>
+      <div class="card" style="margin:0; border:2px solid var(--teal);"><div style="font-size:14px; color:var(--zh-text);">已作答得分率 Accuracy</div><div style="font-size:1.7em; font-weight:800; color:var(--teal);">${acc}</div><div style="font-size:13.5px; color:var(--zh-text);">未作答不計分</div></div>
+      <div class="card card-gold" style="margin:0;"><div style="font-size:14px; color:#9A5B00;">閃卡掌握 Flashcards</div><div style="font-size:1.7em; font-weight:800; color:var(--teal);">${Math.round((fcM/FLASHCARDS.length)*100)}%</div><div style="font-size:13.5px;">${fcM} / ${FLASHCARDS.length} 張</div></div>
+    </div>
+    <div class="grid-2">${catHtml}</div>
+    <div class="card" style="margin-top:16px;">
+      <h3 class="sec-title">💾 進度備份與重設</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="exportJson()">⬇️ 匯出備份 JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ 匯入備份<input type="file" accept=".json" style="display:none;" onchange="importJson(event)"></label>
+        <button class="btn btn-sm" style="background:var(--red-bg); color:var(--red); border:1px solid var(--red-bd);" onclick="document.getElementById('resetModal').classList.add('open')">🗑️ 重設進度</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderMistakes() {
+  const el = document.getElementById('mistakesList');
+  const entries = Object.entries(S.rec);
+  const list = entries.filter(([_,v]) => v.status==='wrong' || v.status==='partial');
+  if (!entries.length) { el.innerHTML = '<div class="card" style="text-align:center;">📝 還未開始作答，快去練習吧！</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="card" style="text-align:center;">🎉 所有已作答題目均已掌握！</div>'; return; }
+  el.innerHTML = list.map(([id, m]) => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <div><span class="badge ${m.u==='u1'?'b-u1':'b-u2'}">${m.src}</span> <span class="badge b-warn">${m.score}/${m.max}</span></div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="retryMistake('${id}','${m.tab}','${m.sub}')">🔄 再做這題</button>
+          <button class="btn btn-soft btn-sm" onclick="removeMistake('${id}')">✓ 移出</button>
+        </div>
+      </div>
+      <div style="font-weight:600;">${m.q}</div>
+    </div>
+  `).join('');
+}
+
+function retryMistake(id, tab, sub) {
+  switchTab(tab);
+  if (tab==='practice') { document.getElementById('pracUnit').value='all'; renderAllPractice(); switchPracSub(sub); }
+  else if (tab==='cases') switchCase(sub);
+  setTimeout(() => { const c = document.getElementById('qcard-'+id); if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); }, 120);
+}
+function removeMistake(id) {
+  if (S.rec[id]) { S.rec[id].status='correct'; saveS(); renderMistakes(); renderProgress(); }
+}
+function exportJson() {
+  const b = new Blob([JSON.stringify(S, null, 2)], { type:'application/json' });
+  const u = URL.createObjectURL(b); const a = document.createElement('a');
+  a.href=u; a.download='ces_m31_progress.json'; a.click(); URL.revokeObjectURL(u);
+  showToast('已匯出進度備份！');
+}
+function importJson(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => { try { S = Object.assign(S, JSON.parse(e.target.result)); saveS(); buildFcDeck(); renderProgress(); renderMistakes(); showToast('已成功匯入備份！'); } catch(err) { showToast('檔案格式錯誤。'); } };
+  r.readAsText(f);
+}
+function doResetAll() {
+  S.fc={}; S.rec={}; saveS();
+  document.getElementById('resetModal').classList.remove('open');
+  buildFcDeck(); renderAllPractice(); switchCase('c1'); renderProgress(); renderMistakes();
+  showToast('已重設所有學習進度。');
+}
+</script>
+
+</body></html>
